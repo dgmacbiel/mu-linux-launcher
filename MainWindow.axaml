@@ -1,0 +1,470 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="MuLinuxLauncher.MainWindow"
+        Title="Mu Linux • Launcher"
+        Icon="/Assets/app-icon.png"
+        Width="920"
+        Height="590"
+        MinWidth="900"
+        MinHeight="575"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        Background="#090C12">
+
+  <Window.Styles>
+    <!-- Prominent Ornate Golden PLAY Button -->
+    <Style Selector="Button.playBtn">
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+          <GradientStop Color="#FCE09B" Offset="0" />
+          <GradientStop Color="#DDA440" Offset="0.46" />
+          <GradientStop Color="#B87E21" Offset="0.54" />
+          <GradientStop Color="#8A5912" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+      <Setter Property="BorderBrush" Value="#FFF0C4" />
+      <Setter Property="BorderThickness" Value="1.5" />
+      <Setter Property="Foreground" Value="#1D1203" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="FontWeight" Value="Black" />
+      <Setter Property="FontSize" Value="21" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.playBtn:pointerover /template/ ContentPresenter">
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+          <GradientStop Color="#FFECB6" Offset="0" />
+          <GradientStop Color="#EBB652" Offset="0.46" />
+          <GradientStop Color="#C98E2C" Offset="0.54" />
+          <GradientStop Color="#9E6919" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+      <Setter Property="BorderBrush" Value="#FFF7DE" />
+    </Style>
+    <Style Selector="Button.playBtn:pressed /template/ ContentPresenter">
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+          <GradientStop Color="#C48F32" Offset="0" />
+          <GradientStop Color="#8A5A13" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+    </Style>
+    <Style Selector="Button.playBtn:disabled /template/ ContentPresenter">
+      <Setter Property="Opacity" Value="0.55" />
+    </Style>
+
+    <!-- Ornate Steel & Gold VERIFY Button -->
+    <Style Selector="Button.verifyBtn">
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+          <GradientStop Color="#232C3D" Offset="0" />
+          <GradientStop Color="#161C28" Offset="0.55" />
+          <GradientStop Color="#10151F" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+      <Setter Property="BorderBrush" Value="#9E7C3C" />
+      <Setter Property="BorderThickness" Value="1.5" />
+      <Setter Property="Foreground" Value="#F3E2BA" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.verifyBtn:pointerover /template/ ContentPresenter">
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+          <GradientStop Color="#2F3B52" Offset="0" />
+          <GradientStop Color="#1D2535" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+      <Setter Property="BorderBrush" Value="#E6B95C" />
+      <Setter Property="Foreground" Value="#FFF4D4" />
+    </Style>
+    <Style Selector="Button.verifyBtn:disabled /template/ ContentPresenter">
+      <Setter Property="Opacity" Value="0.55" />
+    </Style>
+
+    <!-- Utility button (shown only on update available or missing Client folder) -->
+    <Style Selector="Button.utilBtn">
+      <Setter Property="Background" Value="#151C28" />
+      <Setter Property="BorderBrush" Value="#7A5E2B" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="#F0DFB8" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="Padding" Value="12,7" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.utilBtn:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#212B3D" />
+      <Setter Property="BorderBrush" Value="#E5B95C" />
+    </Style>
+  </Window.Styles>
+
+  <!-- Outer Metallic Gold Frame -->
+  <Border BorderBrush="#7A5E2A" BorderThickness="1.5" Background="#090C12">
+    <Grid RowDefinitions="265,*,38">
+
+      <!-- TOP HERO BANNER WITH OFFICIAL MU SEASON 6 ARTWORK -->
+      <Grid Grid.Row="0" ClipToBounds="True">
+        <Image Source="/Assets/banner.png" Stretch="UniformToFill" />
+
+        <!-- Subtle top golden edge sheen -->
+        <Border VerticalAlignment="Top" Height="2" Opacity="0.7">
+          <Border.Background>
+            <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+              <GradientStop Color="#00000000" Offset="0" />
+              <GradientStop Color="#E4B657" Offset="0.5" />
+              <GradientStop Color="#00000000" Offset="1" />
+            </LinearGradientBrush>
+          </Border.Background>
+        </Border>
+
+        <!-- Title, Filigree Subtitle & Glass Status Badge -->
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6" Margin="0,14,0,0">
+          <!-- Metallic Gold Gradient Title -->
+          <TextBlock Text="MU LINUX"
+                     FontSize="54"
+                     FontWeight="Black"
+                     LetterSpacing="8"
+                     HorizontalAlignment="Center">
+            <TextBlock.Foreground>
+              <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Color="#FFF8E2" Offset="0" />
+                <GradientStop Color="#F0C76E" Offset="0.48" />
+                <GradientStop Color="#B88125" Offset="1" />
+              </LinearGradientBrush>
+            </TextBlock.Foreground>
+            <TextBlock.Effect>
+              <DropShadowEffect Color="#000000" BlurRadius="22" OffsetX="0" OffsetY="4" Opacity="0.98" />
+            </TextBlock.Effect>
+          </TextBlock>
+
+          <!-- Decorative Filigree Subtitle -->
+          <Grid ColumnDefinitions="70,Auto,70" HorizontalAlignment="Center" Margin="0,-2,0,0">
+            <Border Grid.Column="0" Height="1" VerticalAlignment="Center" Margin="0,0,10,0">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                  <GradientStop Color="#00D8B160" Offset="0" />
+                  <GradientStop Color="#D8B160" Offset="1" />
+                </LinearGradientBrush>
+              </Border.Background>
+            </Border>
+
+            <TextBlock Grid.Column="1"
+                       Text="◆  SEASON 6  •  OPENMU  ◆"
+                       FontSize="12"
+                       FontWeight="Bold"
+                       LetterSpacing="3.5"
+                       Foreground="#E8CE96"
+                       VerticalAlignment="Center">
+              <TextBlock.Effect>
+                <DropShadowEffect Color="#000000" BlurRadius="10" OffsetX="0" OffsetY="2" Opacity="0.95" />
+              </TextBlock.Effect>
+            </TextBlock>
+
+            <Border Grid.Column="2" Height="1" VerticalAlignment="Center" Margin="10,0,0,0">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                  <GradientStop Color="#D8B160" Offset="0" />
+                  <GradientStop Color="#00D8B160" Offset="1" />
+                </LinearGradientBrush>
+              </Border.Background>
+            </Border>
+          </Grid>
+
+          <!-- Status Pill -->
+          <Border Margin="0,14,0,0"
+                  Padding="18,7"
+                  CornerRadius="18"
+                  HorizontalAlignment="Center"
+                  Background="#D90B1018"
+                  BorderBrush="#9E7C3B"
+                  BorderThickness="1">
+            <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+              <Ellipse x:Name="StatusDot" Width="10" Height="10" Fill="#D4A64A" VerticalAlignment="Center" />
+              <TextBlock x:Name="StatusText"
+                         Text="Verificando servidor..."
+                         FontSize="12.5"
+                         FontWeight="SemiBold"
+                         Foreground="#F4EBD7"
+                         VerticalAlignment="Center" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- Ornate Bottom Divider Hairline with Center Diamond -->
+        <Grid VerticalAlignment="Bottom" Height="10">
+          <Border VerticalAlignment="Bottom" Height="1.5">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                <GradientStop Color="#1F180D" Offset="0" />
+                <GradientStop Color="#B3893C" Offset="0.25" />
+                <GradientStop Color="#F6D587" Offset="0.5" />
+                <GradientStop Color="#B3893C" Offset="0.75" />
+                <GradientStop Color="#1F180D" Offset="1" />
+              </LinearGradientBrush>
+            </Border.Background>
+          </Border>
+        </Grid>
+      </Grid>
+
+      <!-- MAIN CONTROL DECK -->
+      <Border Grid.Row="1">
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Color="#0F141E" Offset="0" />
+            <GradientStop Color="#090C12" Offset="1" />
+          </LinearGradientBrush>
+        </Border.Background>
+
+        <Grid Margin="22,18,22,18" ColumnDefinitions="*,18,390">
+
+          <!-- LEFT PANEL: SETTINGS -->
+          <Border Grid.Column="0"
+                  BorderBrush="#5E4924"
+                  BorderThickness="1"
+                  CornerRadius="7"
+                  Padding="1">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Color="#171E2C" Offset="0" />
+                <GradientStop Color="#0E131C" Offset="1" />
+              </LinearGradientBrush>
+            </Border.Background>
+
+            <Border BorderBrush="#1F283A" BorderThickness="1" CornerRadius="6" Padding="18,14">
+              <StackPanel Spacing="12" VerticalAlignment="Center">
+                <!-- Header + gold divider -->
+                <StackPanel Spacing="6">
+                  <TextBlock Text="◆  CONFIGURAÇÕES"
+                             FontSize="11.5"
+                             FontWeight="Bold"
+                             LetterSpacing="2"
+                             Foreground="#E4BA64" />
+                  <Border Height="1">
+                    <Border.Background>
+                      <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                        <GradientStop Color="#6E5528" Offset="0" />
+                        <GradientStop Color="#006E5528" Offset="1" />
+                      </LinearGradientBrush>
+                    </Border.Background>
+                  </Border>
+                </StackPanel>
+
+                <!-- Remember Username (editable text field) -->
+                <Grid ColumnDefinitions="135,10,*" VerticalAlignment="Center">
+                  <CheckBox x:Name="RememberUserCheck"
+                            Grid.Column="0"
+                            Content="Lembrar usuário"
+                            FontSize="13"
+                            Foreground="#EDE3CE"
+                            IsChecked="True"
+                            IsCheckedChanged="OnConfigChanged" />
+                  <TextBox x:Name="UsernameBox"
+                           Grid.Column="2"
+                           Watermark="Digite seu usuário..."
+                           FontSize="13"
+                           Height="34"
+                           Padding="10,7"
+                           TextChanged="OnUsernameChanged" />
+                </Grid>
+
+                <!-- Full Screen Checkbox + Resolution -->
+                <Grid ColumnDefinitions="135,10,*" VerticalAlignment="Center">
+                  <CheckBox x:Name="FullScreenCheck"
+                            Grid.Column="0"
+                            Content="Full Screen"
+                            FontSize="13"
+                            Foreground="#EDE3CE"
+                            IsChecked="False"
+                            IsCheckedChanged="OnConfigChanged" />
+                  <ComboBox x:Name="ResolutionCombo"
+                            Grid.Column="2"
+                            HorizontalAlignment="Stretch"
+                            FontSize="12.5"
+                            SelectionChanged="OnResolutionChanged" />
+                </Grid>
+
+                <!-- Sound Slider -->
+                <Grid ColumnDefinitions="72,*,44" VerticalAlignment="Center" Margin="0,2,0,0">
+                  <TextBlock Grid.Column="0"
+                             Text="Som"
+                             FontSize="13"
+                             FontWeight="Medium"
+                             Foreground="#E0D5C0"
+                             VerticalAlignment="Center" />
+                  <Slider x:Name="SoundSlider"
+                          Grid.Column="1"
+                          Minimum="0"
+                          Maximum="10"
+                          TickFrequency="1"
+                          IsSnapToTickEnabled="True"
+                          Value="5"
+                          VerticalAlignment="Center"
+                          ValueChanged="OnAudioSliderChanged" />
+                  <TextBlock x:Name="SoundValueText"
+                             Grid.Column="2"
+                             Text="50%"
+                             FontSize="12"
+                             FontWeight="SemiBold"
+                             Foreground="#E4BA64"
+                             HorizontalAlignment="Right"
+                             VerticalAlignment="Center" />
+                </Grid>
+
+                <!-- Music Slider -->
+                <Grid ColumnDefinitions="72,*,44" VerticalAlignment="Center">
+                  <TextBlock Grid.Column="0"
+                             Text="Música"
+                             FontSize="13"
+                             FontWeight="Medium"
+                             Foreground="#E0D5C0"
+                             VerticalAlignment="Center" />
+                  <Slider x:Name="MusicSlider"
+                          Grid.Column="1"
+                          Minimum="0"
+                          Maximum="10"
+                          TickFrequency="1"
+                          IsSnapToTickEnabled="True"
+                          Value="5"
+                          VerticalAlignment="Center"
+                          ValueChanged="OnAudioSliderChanged" />
+                  <TextBlock x:Name="MusicValueText"
+                             Grid.Column="2"
+                             Text="50%"
+                             FontSize="12"
+                             FontWeight="SemiBold"
+                             Foreground="#E4BA64"
+                             HorizontalAlignment="Right"
+                             VerticalAlignment="Center" />
+                </Grid>
+              </StackPanel>
+            </Border>
+          </Border>
+
+          <!-- RIGHT PANEL: VERIFY FILES + PLAY -->
+          <Border Grid.Column="2"
+                  BorderBrush="#5E4924"
+                  BorderThickness="1"
+                  CornerRadius="7"
+                  Padding="1">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Color="#171E2C" Offset="0" />
+                <GradientStop Color="#0E131C" Offset="1" />
+              </LinearGradientBrush>
+            </Border.Background>
+
+            <Border BorderBrush="#1F283A" BorderThickness="1" CornerRadius="6" Padding="16,14">
+              <StackPanel VerticalAlignment="Center" Spacing="14">
+
+                <!-- Side-by-side Verify Files & Golden Play -->
+                <Grid ColumnDefinitions="*,12,*">
+                  <Border Grid.Column="0"
+                          BorderBrush="#4A3A1D"
+                          BorderThickness="1"
+                          CornerRadius="7"
+                          Padding="3"
+                          Background="#0C1018">
+                    <Button x:Name="VerifyButton"
+                            Classes="verifyBtn"
+                            Height="78"
+                            Click="OnVerifyFilesClick">
+                      <StackPanel Spacing="3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock Text="✓ VERIFICAR" FontSize="13.5" FontWeight="Bold" HorizontalAlignment="Center" />
+                        <TextBlock Text="ARQUIVOS" FontSize="12" FontWeight="SemiBold" Opacity="0.88" LetterSpacing="1" HorizontalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                  </Border>
+
+                  <Border Grid.Column="2"
+                          BorderBrush="#A67E32"
+                          BorderThickness="1.5"
+                          CornerRadius="7"
+                          Padding="3"
+                          Background="#1F1507">
+                    <Button x:Name="PlayButton"
+                            Classes="playBtn"
+                            Height="78"
+                            Content="▶  JOGAR"
+                            Click="OnPlayClick" />
+                  </Border>
+                </Grid>
+
+                <ProgressBar x:Name="ActionProgressBar"
+                             IsVisible="False"
+                             Minimum="0"
+                             Maximum="100"
+                             Height="7"
+                             CornerRadius="3"
+                             Foreground="#E8BA5A"
+                             Background="#1B2332" />
+
+                <TextBlock x:Name="ActionStatusText"
+                           Text="Pronto para jogar"
+                           FontSize="12.5"
+                           Foreground="#CEC4AF"
+                           TextWrapping="Wrap"
+                           HorizontalAlignment="Center"
+                           TextAlignment="Center" />
+
+                <Button x:Name="ApplyUpdateBtn"
+                        IsVisible="False"
+                        Content="Baixar Nova Versão"
+                        Classes="utilBtn"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        BorderBrush="#E8BA5A"
+                        Foreground="#FCE2A6"
+                        Click="OnApplyUpdateClick" />
+
+                <Button x:Name="PickClientDirBtn"
+                        IsVisible="False"
+                        Content="Selecionar pasta do jogo (Client)"
+                        Classes="utilBtn"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        BorderBrush="#B85C4E"
+                        Foreground="#F2B8AF"
+                        Click="OnPickClientDirClick" />
+              </StackPanel>
+            </Border>
+          </Border>
+        </Grid>
+      </Border>
+
+      <!-- CLEAN FOOTER BAR -->
+      <Border Grid.Row="2"
+              Background="#07090E"
+              BorderBrush="#3D301A"
+              BorderThickness="0,1,0,0"
+              Padding="22,0">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Ellipse x:Name="UpdateDot" Width="8" Height="8" Fill="#6C7789" VerticalAlignment="Center" />
+            <TextBlock x:Name="UpdateStatusText"
+                       Text="GitHub (dgmacbiel): verificando atualizações..."
+                       FontSize="11.5"
+                       Foreground="#A5AEBD"
+                       VerticalAlignment="Center" />
+          </StackPanel>
+
+          <TextBlock x:Name="VersionText"
+                     Grid.Column="1"
+                     Text="v1.0.0"
+                     FontSize="11.5"
+                     FontWeight="SemiBold"
+                     Foreground="#A38956"
+                     VerticalAlignment="Center" />
+        </Grid>
+      </Border>
+    </Grid>
+  </Border>
+</Window>

@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "remoteHost": "vf35momn.free.tryportwarp.cc",
+  "remoteConnectPort": 15685,
+  "remoteGamePort": 13046,
+  "windowsDownloadUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/latest/download/MuLinux-win-x64.exe",
+  "linuxAppImageDownloadUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/latest/download/MuLinux-x86_64.AppImage",
+  "linuxBinaryDownloadUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/latest/download/MuLinux-linux-x64",
+  "releaseNotes": "Versão inicial do Mu Linux Launcher com ponte TCP 44407, verificação de arquivos e auto-update."
+}
