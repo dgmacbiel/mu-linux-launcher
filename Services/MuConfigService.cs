@@ -62,6 +62,21 @@ public static class MuConfigService
         File.WriteAllText(path, JsonSerializer.Serialize(settings, JsonOpts), Utf8NoBom);
     }
 
+    public static string GetDefaultClientInstallDirectory()
+    {
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+        {
+            var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            return Path.Combine(localAppData, "MuLinux", "Client");
+        }
+
+        var xdgData = Environment.GetEnvironmentVariable("XDG_DATA_HOME");
+        var dataHome = !string.IsNullOrWhiteSpace(xdgData)
+            ? xdgData
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "share");
+        return Path.Combine(dataHome, "MuLinux", "Client");
+    }
+
     public static string? DetectClientDirectory(string? configuredDir)
     {
         var candidates = new List<string>();
@@ -100,6 +115,8 @@ public static class MuConfigService
             }
         }
 
+        candidates.Add(GetDefaultClientInstallDirectory());
+
         foreach (var candidate in candidates.Distinct())
         {
             if (IsValidClientDirectory(candidate))
@@ -119,8 +136,10 @@ public static class MuConfigService
         }
 
         var exeName = GetClientExecutableName();
+        var libName = GetClientLibraryName();
         return File.Exists(Path.Combine(dir, exeName))
-               || File.Exists(Path.Combine(dir, "config.ini.template"));
+               && File.Exists(Path.Combine(dir, libName))
+               && File.Exists(Path.Combine(dir, "Data", "DataVersion.txt"));
     }
 
     public static string GetClientExecutableName() =>

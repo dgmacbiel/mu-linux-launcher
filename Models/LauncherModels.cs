@@ -101,6 +101,21 @@ public sealed class RemoteManifest
     [JsonPropertyName("releaseNotes")]
     public string? ReleaseNotes { get; set; }
 
+    [JsonPropertyName("clientVersion")]
+    public string? ClientVersion { get; set; }
+
+    [JsonPropertyName("clientWindowsZipUrl")]
+    public string? ClientWindowsZipUrl { get; set; }
+
+    [JsonPropertyName("clientLinuxZipUrl")]
+    public string? ClientLinuxZipUrl { get; set; }
+
+    [JsonPropertyName("clientDataTarGzUrl")]
+    public string? ClientDataTarGzUrl { get; set; }
+
+    [JsonPropertyName("clientAudioZipUrl")]
+    public string? ClientAudioZipUrl { get; set; }
+
     [JsonPropertyName("files")]
     public List<ManifestFileEntry>? Files { get; set; }
 }
@@ -135,4 +150,11 @@ public sealed record VerificationResult(
     int CheckedCount,
     int RepairedCount,
     List<string> MissingItems,
+    string Summary);
+
+public sealed record ClientInstallProgress(int Percent, string Message);
+
+public sealed record ClientInstallResult(
+    bool Success,
+    string ClientDirectory,
     string Summary);

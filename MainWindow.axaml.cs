@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -36,6 +37,7 @@ public partial class MainWindow : Window
     private bool _isBusy = false;
     private bool _isGameRunning = false;
     private Process? _gameProcess;
+    private CancellationTokenSource? _installCts;
 
     public MainWindow()
     {
@@ -127,11 +129,30 @@ public partial class MainWindow : Window
     private async void OnWindowOpened(object? sender, EventArgs e)
     {
         await CheckUpdatesAsync();
-        await ProbeServerAsync();
+        var probeTask = ProbeServerAsync();
+
+        if (string.IsNullOrEmpty(_clientDir) || !MuConfigService.IsValidClientDirectory(_clientDir))
+        {
+            await InstallClientAsync();
+        }
+
+        await probeTask;
     }
 
     private void OnWindowClosing(object? sender, WindowClosingEventArgs e)
     {
+        try
+        {
+            _installCts?.Cancel();
+        }
+        catch
+        {
+            // ignore
+        }
+
+        _installCts?.Dispose();
+        _installCts = null;
+
         if (!_isGameRunning)
         {
             PersistAllSettings();
@@ -140,14 +161,31 @@ public partial class MainWindow : Window
         _bridge.Dispose();
     }
 
-    private void UpdateClientAvailabilityUi()
+    private void UpdateClientAvailabilityUi(bool preserveStatusText = false)
     {
         bool valid = !string.IsNullOrEmpty(_clientDir) && MuConfigService.IsValidClientDirectory(_clientDir);
-        PickClientDirBtn.IsVisible = !valid;
-        if (!valid)
+        if (valid)
         {
-            ActionStatusText.Text = "Pasta Client não encontrada. Selecione a pasta do jogo.";
-            ActionStatusText.Foreground = SolidColorBrush.Parse("#E38474");
+            PlayButton.Content = "▶  JOGAR";
+            PlayButton.FontSize = 21;
+            PickClientDirBtn.IsVisible = false;
+            if (!preserveStatusText)
+            {
+                ActionStatusText.Text = "Pronto para jogar";
+                ActionStatusText.Foreground = SolidColorBrush.Parse("#CEC4AF");
+            }
+        }
+        else
+        {
+            PlayButton.Content = "⬇ INSTALAR";
+            PlayButton.FontSize = 17;
+            PickClientDirBtn.Content = "Já tenho o jogo (selecionar pasta)";
+            PickClientDirBtn.IsVisible = true;
+            if (!preserveStatusText)
+            {
+                ActionStatusText.Text = "Cliente não encontrado. Preparando instalação automática...";
+                ActionStatusText.Foreground = SolidColorBrush.Parse("#D8B160");
+            }
         }
     }
 
@@ -348,8 +386,109 @@ public partial class MainWindow : Window
         PersistAllSettings();
     }
 
+    private async Task InstallClientAsync()
+    {
+        if (_isBusy || _isGameRunning)
+        {
+            return;
+        }
+
+        _isBusy = true;
+        _installCts?.Dispose();
+        _installCts = new CancellationTokenSource();
+        var ct = _installCts.Token;
+
+        PlayButton.IsEnabled = false;
+        PlayButton.Content = "INSTALANDO";
+        PlayButton.FontSize = 16;
+        VerifyButton.IsEnabled = false;
+        ActionProgressBar.IsVisible = true;
+        ActionProgressBar.Value = 0;
+        ActionStatusText.Text = "Preparando instalação automática do cliente...";
+        ActionStatusText.Foreground = SolidColorBrush.Parse("#F0C76E");
+
+        PickClientDirBtn.Content = "Cancelar instalação";
+        PickClientDirBtn.IsVisible = true;
+        PickClientDirBtn.IsEnabled = true;
+
+        try
+        {
+            var targetDir = MuConfigService.GetDefaultClientInstallDirectory();
+            var progress = new Progress<ClientInstallProgress>(p =>
+            {
+                ActionProgressBar.Value = p.Percent;
+                ActionStatusText.Text = p.Message;
+            });
+
+            var result = await Task.Run(
+                () => ClientInstallService.InstallClientAsync(targetDir, _settings.ProfileName, _latestManifest, progress, ct),
+                ct);
+
+            if (result.Success)
+            {
+                _clientDir = result.ClientDirectory;
+                _settings.ClientDirectory = _clientDir;
+                MuConfigService.SaveLauncherSettings(_settings);
+
+                _muConfig = MuConfigService.LoadMuConfig(_clientDir, _settings.ProfileName);
+                SyncUiFromMuConfig();
+                PersistAllSettings();
+
+                ActionProgressBar.Value = 100;
+                ActionStatusText.Text = result.Summary;
+                ActionStatusText.Foreground = SolidColorBrush.Parse("#66D38C");
+            }
+            else
+            {
+                ActionStatusText.Text = result.Summary;
+                ActionStatusText.Foreground = SolidColorBrush.Parse("#E38474");
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            ActionStatusText.Text = "Instalação cancelada. Clique em INSTALAR para retomar.";
+            ActionStatusText.Foreground = SolidColorBrush.Parse("#E5A93B");
+        }
+        catch (Exception ex)
+        {
+            ActionStatusText.Text = $"Falha na instalação: {ex.Message}";
+            ActionStatusText.Foreground = SolidColorBrush.Parse("#E38474");
+        }
+        finally
+        {
+            _installCts?.Dispose();
+            _installCts = null;
+            _isBusy = false;
+            PlayButton.IsEnabled = true;
+            VerifyButton.IsEnabled = true;
+            PickClientDirBtn.IsEnabled = true;
+            UpdateClientAvailabilityUi(preserveStatusText: true);
+        }
+    }
+
     private async void OnPickClientDirClick(object? sender, RoutedEventArgs e)
     {
+        if (_installCts != null)
+        {
+            PickClientDirBtn.IsEnabled = false;
+            ActionStatusText.Text = "Cancelando instalação...";
+            ActionStatusText.Foreground = SolidColorBrush.Parse("#E5A93B");
+            try
+            {
+                _installCts.Cancel();
+            }
+            catch
+            {
+                // ignore
+            }
+            return;
+        }
+
+        if (_isBusy || _isGameRunning)
+        {
+            return;
+        }
+
         var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
             Title = "Selecione a pasta Client do Mu Linux",
@@ -372,6 +511,11 @@ public partial class MainWindow : Window
                 ActionStatusText.Text = "Pasta do jogo configurada • Pronto para jogar";
                 ActionStatusText.Foreground = SolidColorBrush.Parse("#66D38C");
             }
+            else
+            {
+                ActionStatusText.Text = "Pasta inválida (faltam Main.exe/Main ou Data). Clique em INSTALAR.";
+                ActionStatusText.Foreground = SolidColorBrush.Parse("#E38474");
+            }
         }
     }
 
@@ -382,11 +526,9 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(_clientDir) || !Directory.Exists(_clientDir))
+        if (string.IsNullOrWhiteSpace(_clientDir) || !MuConfigService.IsValidClientDirectory(_clientDir))
         {
-            PickClientDirBtn.IsVisible = true;
-            ActionStatusText.Text = "Pasta Client não encontrada. Selecione a pasta do jogo.";
-            ActionStatusText.Foreground = SolidColorBrush.Parse("#E38474");
+            await InstallClientAsync();
             return;
         }
 
@@ -430,7 +572,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnPlayClick(object? sender, RoutedEventArgs e)
+    private async void OnPlayClick(object? sender, RoutedEventArgs e)
     {
         if (_isBusy || _isGameRunning)
         {
@@ -439,9 +581,7 @@ public partial class MainWindow : Window
 
         if (string.IsNullOrWhiteSpace(_clientDir) || !MuConfigService.IsValidClientDirectory(_clientDir))
         {
-            PickClientDirBtn.IsVisible = true;
-            ActionStatusText.Text = "Selecione a pasta Client (com Main / Main.exe).";
-            ActionStatusText.Foreground = SolidColorBrush.Parse("#E38474");
+            await InstallClientAsync();
             return;
         }
 
