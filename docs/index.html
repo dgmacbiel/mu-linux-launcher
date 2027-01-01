@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MU LINUX — Season 6 Episode 3 | Conta, Personagens &amp; Download</title>
-  <meta name="description" content="Um servidor de MU Online Season 6 feito pra jogar sem pressa, com progressão clássica 1x e drop equilibrado. Roda liso tanto no Windows quanto no Linux." />
+  <title>MU LINUX — Season 6 Episode 3 | Portal Oficial</title>
+  <meta name="description" content="Servidor MU Online Season 6 Episode 3 (OpenMU) clássico 1x, com sala Debian, agenda de eventos ao vivo, ranking, painel da conta e launcher nativo para Windows e Linux." />
   <link rel="icon" type="image/png" href="assets/app-icon.png" />
   <style>
     :root {
@@ -26,6 +26,8 @@
       --error: #f16667;
       --error-bg: rgba(241, 102, 103, 0.12);
       --warn: #e9b949;
+      --blue: #60a5fa;
+      --purple: #c084fc;
       --radius-lg: 14px;
       --radius-md: 10px;
       --radius-sm: 7px;
@@ -51,6 +53,12 @@
       color: var(--text-main);
       line-height: 1.55;
       min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    main {
+      flex: 1;
     }
 
     a {
@@ -68,7 +76,7 @@
 
     .container {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       padding: 0 20px;
     }
@@ -77,8 +85,8 @@
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 50;
-      background: rgba(9, 13, 22, 0.88);
+      z-index: 60;
+      background: rgba(9, 13, 22, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border-subtle);
     }
@@ -95,7 +103,7 @@
       display: flex;
       align-items: center;
       gap: 11px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0.08em;
       color: var(--gold-pale);
       font-size: 1.05rem;
@@ -113,24 +121,36 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 20px;
-      font-size: 0.92rem;
+      gap: 6px;
+      font-size: 0.9rem;
     }
 
     .nav-links a {
       color: var(--text-muted);
-      font-weight: 500;
-      transition: color 0.15s ease;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
     }
 
     .nav-links a:hover {
-      color: var(--gold-light);
+      color: var(--gold-pale);
+      background: rgba(217, 167, 74, 0.08);
+    }
+
+    .nav-links a.active {
+      color: var(--gold-pale);
+      background: rgba(217, 167, 74, 0.16);
+      border-color: rgba(232, 190, 106, 0.42);
     }
 
     .topbar-right {
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-shrink: 0;
     }
 
     .user-chip {
@@ -139,12 +159,25 @@
       gap: 7px;
       padding: 6px 12px;
       border-radius: 999px;
-      background: rgba(217, 167, 74, 0.14);
-      border: 1px solid rgba(217, 167, 74, 0.45);
+      background: rgba(217, 167, 74, 0.15);
+      border: 1px solid rgba(217, 167, 74, 0.48);
       color: var(--gold-pale);
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .user-chip:hover {
+      background: rgba(217, 167, 74, 0.24);
+      border-color: var(--gold-light);
+    }
+
+    .user-chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold-light);
     }
 
     .status-pill {
@@ -153,7 +186,7 @@
       gap: 8px;
       padding: 6px 12px;
       border-radius: 999px;
-      background: rgba(18, 25, 40, 0.9);
+      background: rgba(18, 25, 40, 0.92);
       border: 1px solid var(--border-subtle);
       font-size: 0.82rem;
       font-weight: 600;
@@ -199,9 +232,84 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* Mobile Sub-Nav */
+    .mobile-nav {
+      display: none;
+      border-top: 1px solid rgba(217, 167, 74, 0.12);
+      background: rgba(9, 13, 22, 0.95);
+    }
+
+    .mobile-nav-inner {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 16px;
+      scrollbar-width: none;
+    }
+
+    .mobile-nav-inner::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mobile-nav a {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(217, 167, 74, 0.22);
+      background: rgba(18, 25, 40, 0.72);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .mobile-nav a.active {
+      color: var(--gold-pale);
+      background: rgba(217, 167, 74, 0.22);
+      border-color: rgba(232, 190, 106, 0.58);
+    }
+
+    /* Page View Container */
+    .page-view {
+      padding: 24px 0 42px;
+      animation: pageFadeIn 0.18s ease-out;
+    }
+
+    @keyframes pageFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .page-intro {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .page-intro h1 {
+      font-size: clamp(1.55rem, 3vw, 2rem);
+      color: var(--gold-pale);
+      line-height: 1.15;
+    }
+
+    .page-intro p {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      margin-top: 4px;
+    }
+
     /* Hero */
     .hero {
-      padding: 26px 0 20px;
+      margin-bottom: 24px;
     }
 
     .hero-card {
@@ -210,7 +318,7 @@
       border-radius: 18px;
       border: 1px solid var(--border-subtle);
       box-shadow: var(--shadow-card);
-      min-height: 310px;
+      min-height: 300px;
       display: flex;
       align-items: flex-end;
       background: #0d1320 url("assets/banner.png") center/cover no-repeat;
@@ -221,15 +329,15 @@
       position: absolute;
       inset: 0;
       background:
-        linear-gradient(95deg, rgba(9, 13, 22, 0.94) 0%, rgba(9, 13, 22, 0.80) 54%, rgba(9, 13, 22, 0.36) 100%),
-        linear-gradient(180deg, rgba(9, 13, 22, 0.15) 0%, rgba(9, 13, 22, 0.92) 100%);
+        linear-gradient(95deg, rgba(9, 13, 22, 0.95) 0%, rgba(9, 13, 22, 0.80) 56%, rgba(9, 13, 22, 0.36) 100%),
+        linear-gradient(180deg, rgba(9, 13, 22, 0.18) 0%, rgba(9, 13, 22, 0.94) 100%);
     }
 
     .hero-content {
       position: relative;
       z-index: 1;
       padding: 34px 36px;
-      max-width: 720px;
+      max-width: 740px;
     }
 
     .eyebrow {
@@ -259,9 +367,9 @@
 
     .hero p {
       color: #dce3f0;
-      font-size: 1.02rem;
+      font-size: 1.01rem;
       margin-bottom: 22px;
-      max-width: 620px;
+      max-width: 640px;
     }
 
     .hero-actions {
@@ -345,17 +453,344 @@
     .meta-tag {
       font-size: 0.8rem;
       color: var(--text-muted);
-      background: rgba(13, 19, 32, 0.78);
+      background: rgba(13, 19, 32, 0.82);
       border: 1px solid rgba(255, 255, 255, 0.08);
       padding: 5px 11px;
       border-radius: 6px;
     }
 
-    /* Account Dashboard (Logged In) */
-    .dashboard-section {
-      padding: 6px 0 22px;
+    /* Cards & Grids */
+    .card {
+      background: linear-gradient(180deg, rgba(20, 28, 44, 0.96) 0%, rgba(14, 20, 33, 0.98) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
     }
 
+    .card-header {
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(217, 167, 74, 0.16);
+    }
+
+    .card-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(217, 167, 74, 0.16);
+    }
+
+    .card-header h2,
+    .card-header-row h2 {
+      font-size: 1.28rem;
+      color: var(--gold-pale);
+      letter-spacing: 0.02em;
+      margin-bottom: 4px;
+    }
+
+    .card-header p,
+    .card-header-row p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .home-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.88fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .home-side {
+      display: grid;
+      gap: 22px;
+    }
+
+    .account-guest-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .download-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: 1px solid rgba(217, 167, 74, 0.4);
+      background: rgba(217, 167, 74, 0.14);
+      color: var(--gold-pale);
+      white-space: nowrap;
+    }
+
+    .badge-green {
+      border-color: rgba(56, 193, 114, 0.45);
+      background: rgba(56, 193, 114, 0.14);
+      color: #bff0d1;
+    }
+
+    .badge-blue {
+      border-color: rgba(104, 168, 255, 0.45);
+      background: rgba(104, 168, 255, 0.14);
+      color: #cce3ff;
+    }
+
+    .badge-red {
+      border-color: rgba(241, 102, 103, 0.5);
+      background: rgba(241, 102, 103, 0.15);
+      color: #ffd0d0;
+    }
+
+    .badge-purple {
+      border-color: rgba(192, 132, 252, 0.45);
+      background: rgba(192, 132, 252, 0.14);
+      color: #e9d5ff;
+    }
+
+    /* Room Status Card */
+    .room-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .room-item {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(10, 15, 26, 0.88);
+      border: 1px solid rgba(217, 167, 74, 0.24);
+    }
+
+    .room-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .room-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .room-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px rgba(56, 193, 114, 0.85);
+    }
+
+    .room-dot.offline {
+      background: var(--error);
+      box-shadow: 0 0 10px rgba(241, 102, 103, 0.85);
+    }
+
+    .room-name {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--gold-pale);
+    }
+
+    .room-count {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .room-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .room-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38c172 0%, #eab95c 100%);
+      transition: width 0.35s ease;
+    }
+
+    .room-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    .server-specs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-top: 14px;
+    }
+
+    .spec-pill {
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: rgba(10, 15, 26, 0.74);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .spec-pill span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .spec-pill strong {
+      font-size: 0.88rem;
+      color: var(--text-main);
+    }
+
+    /* Events Schedule */
+    .events-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .events-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .event-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: center;
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      background: rgba(10, 15, 26, 0.85);
+      border: 1px solid rgba(217, 167, 74, 0.18);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .event-row.soon {
+      border-color: rgba(232, 190, 106, 0.56);
+      background: linear-gradient(90deg, rgba(217, 167, 74, 0.11), rgba(10, 15, 26, 0.92));
+    }
+
+    .event-row.live {
+      border-color: rgba(56, 193, 114, 0.58);
+      background: linear-gradient(90deg, rgba(56, 193, 114, 0.12), rgba(10, 15, 26, 0.92));
+    }
+
+    .event-title-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .event-name {
+      font-size: 0.97rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .event-desc {
+      font-size: 0.81rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .event-loc {
+      font-size: 0.77rem;
+      color: var(--text-dim);
+    }
+
+    .event-time-col {
+      text-align: right;
+      min-width: 112px;
+    }
+
+    .event-countdown {
+      display: block;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--gold-pale);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .event-row.live .event-countdown {
+      color: #6ee7b7;
+    }
+
+    .event-hour {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      margin-top: 3px;
+    }
+
+    /* News Feed */
+    .news-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .news-item {
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      background: rgba(10, 15, 26, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .news-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .news-date {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    .news-item h3 {
+      font-size: 0.96rem;
+      color: var(--gold-pale);
+      margin-bottom: 4px;
+    }
+
+    .news-item p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* Account Dashboard */
     .dashboard-header {
       display: flex;
       flex-wrap: wrap;
@@ -379,36 +814,6 @@
       color: var(--gold-pale);
     }
 
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      border: 1px solid rgba(217, 167, 74, 0.4);
-      background: rgba(217, 167, 74, 0.14);
-      color: var(--gold-pale);
-    }
-
-    .badge-green {
-      border-color: rgba(56, 193, 114, 0.45);
-      background: rgba(56, 193, 114, 0.14);
-      color: #bff0d1;
-    }
-
-    .badge-blue {
-      border-color: rgba(104, 168, 255, 0.45);
-      background: rgba(104, 168, 255, 0.14);
-      color: #cce3ff;
-    }
-
-    .badge-red {
-      border-color: rgba(241, 102, 103, 0.5);
-      background: rgba(241, 102, 103, 0.15);
-      color: #ffd0d0;
-    }
-
     .dashboard-actions {
       display: flex;
       flex-wrap: wrap;
@@ -425,6 +830,7 @@
 
     .change-pw-header {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: baseline;
       gap: 12px;
@@ -645,42 +1051,7 @@
       font-size: 0.93rem;
     }
 
-    /* Main Grid */
-    .main-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-      gap: 24px;
-      padding: 12px 0 28px;
-      align-items: start;
-    }
-
-    .card {
-      background: linear-gradient(180deg, rgba(20, 28, 44, 0.96) 0%, rgba(14, 20, 33, 0.98) 100%);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 26px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .card-header {
-      margin-bottom: 18px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid rgba(217, 167, 74, 0.16);
-    }
-
-    .card-header h2 {
-      font-size: 1.32rem;
-      color: var(--gold-pale);
-      letter-spacing: 0.02em;
-      margin-bottom: 4px;
-    }
-
-    .card-header p {
-      color: var(--text-muted);
-      font-size: 0.91rem;
-    }
-
-    /* Auth Tabs */
+    /* Auth Tabs & Forms */
     .auth-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -714,7 +1085,6 @@
       color: var(--gold-pale);
     }
 
-    /* Form */
     .form-grid {
       display: grid;
       gap: 15px;
@@ -835,7 +1205,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      padding: 14px 16px;
+      padding: 15px 17px;
       border-radius: var(--radius-md);
       background: rgba(11, 16, 28, 0.85);
       border: 1px solid rgba(217, 167, 74, 0.22);
@@ -908,14 +1278,20 @@
     details summary {
       cursor: pointer;
       font-weight: 600;
-      font-size: 0.86rem;
+      font-size: 0.87rem;
       color: var(--text-main);
     }
 
-    details p, details pre {
+    details p, details pre, details ul {
       margin-top: 9px;
-      font-size: 0.83rem;
+      font-size: 0.84rem;
       color: var(--text-muted);
+    }
+
+    details ul {
+      padding-left: 18px;
+      display: grid;
+      gap: 4px;
     }
 
     pre {
@@ -928,11 +1304,7 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
-    /* Ranking Section */
-    .ranking-section {
-      padding: 4px 0 26px;
-    }
-
+    /* Ranking */
     .ranking-header {
       display: flex;
       flex-wrap: wrap;
@@ -1277,26 +1649,20 @@
       border: 1px solid rgba(217, 167, 74, 0.32);
     }
 
-    /* Steps Section */
-    .steps-section {
-      padding: 6px 0 46px;
-    }
-
-    .section-title {
-      font-size: 1.25rem;
-      color: var(--gold-pale);
-      margin-bottom: 14px;
-      letter-spacing: 0.02em;
+    /* Tutorial & End-Game Guide */
+    .tutorial-stack {
+      display: grid;
+      gap: 22px;
     }
 
     .steps-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
+      gap: 16px;
     }
 
     .step-card {
-      background: rgba(16, 22, 36, 0.88);
+      background: rgba(10, 15, 26, 0.88);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
       padding: 20px;
@@ -1324,13 +1690,128 @@
     }
 
     .step-card p {
+      font-size: 0.87rem;
+      color: var(--text-muted);
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .guide-card {
+      background: rgba(10, 15, 26, 0.86);
+      border: 1px solid rgba(217, 167, 74, 0.2);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .guide-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .guide-card h3 {
+      font-size: 1.04rem;
+      color: var(--gold-pale);
+    }
+
+    .guide-card p {
+      font-size: 0.87rem;
+      color: var(--text-muted);
+    }
+
+    .guide-list {
+      list-style: none;
+      display: grid;
+      gap: 7px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .guide-list li {
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .guide-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+
+    .guide-list strong {
+      color: var(--text-main);
+    }
+
+    .reset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .cmd-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .cmd-item {
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      background: rgba(10, 15, 26, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .cmd-item code {
+      display: inline-block;
+      color: var(--gold-pale);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .cmd-item span {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .side-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
       font-size: 0.88rem;
       color: var(--text-muted);
     }
 
+    .side-list li {
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      background: rgba(10, 15, 26, 0.8);
+      border: 1px solid rgba(217, 167, 74, 0.16);
+    }
+
+    .side-list strong {
+      display: block;
+      color: var(--gold-pale);
+      font-size: 0.9rem;
+      margin-bottom: 2px;
+    }
+
     footer {
       border-top: 1px solid rgba(217, 167, 74, 0.14);
-      padding: 22px 0 32px;
+      padding: 20px 0 28px;
       color: var(--text-dim);
       font-size: 0.84rem;
     }
@@ -1343,19 +1824,32 @@
       gap: 12px;
     }
 
-    @media (max-width: 900px) {
-      .main-grid {
-        grid-template-columns: 1fr;
-      }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .home-grid,
+      .account-guest-grid,
+      .download-grid,
+      .guide-grid,
       .steps-grid {
         grid-template-columns: 1fr;
       }
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 820px) {
       .nav-links {
         display: none;
       }
+      .mobile-nav {
+        display: block;
+      }
+    }
+
+    @media (max-width: 640px) {
       .hero-content {
         padding: 22px 18px;
       }
@@ -1377,25 +1871,40 @@
         padding-left: 6px;
         margin-left: 0;
       }
+      .event-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .event-time-col {
+        text-align: left;
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+      }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
-      <a href="#" class="brand">
+      <a href="#inicio" class="brand" data-nav="inicio">
         <img src="assets/app-icon.png" alt="Ícone MU LINUX" />
         <span>MU LINUX</span>
       </a>
+
       <nav class="nav-links" aria-label="Navegação principal">
-        <a href="#conta" id="navLoginLink">Entrar</a>
-        <a href="#conta" id="navRegisterLink">Criar Conta</a>
-        <a href="#ranking">Ranking</a>
-        <a href="#download">Baixar Launcher</a>
-        <a href="#como-jogar">Como Jogar</a>
+        <a href="#inicio" data-nav="inicio">Início</a>
+        <a href="#ranking" data-nav="ranking">Ranking</a>
+        <a href="#tutorial" data-nav="tutorial">Tutorial</a>
+        <a href="#download" data-nav="download">Download</a>
+        <a href="#conta" id="navMyAccountLink" class="hidden" data-nav="conta">Minha Conta</a>
+        <a href="#login" id="navLoginLink" data-nav="conta" data-auth-mode="login">Entrar</a>
+        <a href="#cadastro" id="navRegisterLink" data-nav="conta" data-auth-mode="register">Criar Conta</a>
       </nav>
+
       <div class="topbar-right">
-        <a href="#painel-conta" id="topbarUserChip" class="user-chip hidden">
+        <a href="#conta" id="topbarUserChip" class="user-chip hidden" data-nav="conta" title="Abrir Minha Conta">
+          <span class="user-chip-dot"></span>
           <span id="topbarUserName">Conta</span>
         </a>
         <div id="serverStatusPill" class="status-pill" aria-live="polite">
@@ -1405,378 +1914,484 @@
         </div>
       </div>
     </div>
+
+    <nav class="mobile-nav" aria-label="Navegação mobile">
+      <div class="mobile-nav-inner">
+        <a href="#inicio" data-nav="inicio">Início</a>
+        <a href="#ranking" data-nav="ranking">Ranking</a>
+        <a href="#tutorial" data-nav="tutorial">Tutorial</a>
+        <a href="#download" data-nav="download">Download</a>
+        <a href="#conta" id="mobileMyAccountLink" class="hidden" data-nav="conta">Minha Conta</a>
+        <a href="#login" id="mobileLoginLink" data-nav="conta" data-auth-mode="login">Entrar</a>
+        <a href="#cadastro" id="mobileRegisterLink" data-nav="conta" data-auth-mode="register">Criar Conta</a>
+      </div>
+    </nav>
   </header>
 
   <main class="container">
-    <section class="hero">
-      <div class="hero-card">
-        <div class="hero-content">
-          <div class="eyebrow">Season 6 Episode 3 • OpenMU • 1x Clássico</div>
-          <h1>MU LINUX</h1>
-          <p>
-            Um servidor de MU Online Season 6 feito pra jogar sem pressa, com progressão clássica 1x e drop equilibrado.
-            Roda liso tanto no Windows quanto no Linux — é só baixar o launcher, criar sua conta e entrar.
-          </p>
-          <div class="hero-actions">
-            <a href="#conta" id="heroRegisterBtn" class="btn btn-primary">Criar Conta Agora</a>
-            <a href="#conta" id="heroLoginBtn" class="btn btn-secondary">Entrar / Meus Personagens</a>
-            <a href="#download" class="btn btn-secondary">Baixar Launcher</a>
+    <!-- ==================== PÁGINA: INÍCIO ==================== -->
+    <section id="page-inicio" class="page-view" data-page="inicio">
+      <div class="hero">
+        <div class="hero-card">
+          <div class="hero-content">
+            <div class="eyebrow">Season 6 Episode 3 • OpenMU • Sala Debian</div>
+            <h1>MU LINUX</h1>
+            <p>
+              Servidor de MU Online Season 6 feito para jogar sem pressa, com progressão clássica 1x,
+              resets equilibrados e eventos automáticos o dia inteiro. Roda nativo no Windows e no Linux.
+            </p>
+            <div class="hero-actions">
+              <a href="#cadastro" id="heroRegisterBtn" class="btn btn-primary" data-nav="conta" data-auth-mode="register">Criar Conta Agora</a>
+              <a href="#login" id="heroLoginBtn" class="btn btn-secondary" data-nav="conta" data-auth-mode="login">Entrar / Meus Personagens</a>
+              <a href="#conta" id="heroMyAccountBtn" class="btn btn-primary hidden" data-nav="conta">Ver Minha Conta</a>
+              <a href="#ranking" id="heroRankingBtn" class="btn btn-secondary hidden" data-nav="ranking">Ver Ranking</a>
+              <a href="#download" class="btn btn-secondary" data-nav="download">Baixar Launcher</a>
+            </div>
+            <div class="hero-meta">
+              <span class="meta-tag">EXP 1x Clássica</span>
+              <span class="meta-tag">Reset até 300</span>
+              <span class="meta-tag">Master Level 200</span>
+              <span class="meta-tag">Cliente MuMain v1.51.0</span>
+            </div>
           </div>
-          <div class="hero-meta">
-            <span class="meta-tag">Progressão Clássica 1x</span>
-            <span class="meta-tag">Cliente MuMain v1.51.0</span>
-            <span class="meta-tag">Windows &amp; Linux Nativos</span>
+        </div>
+      </div>
+
+      <div class="home-grid">
+        <!-- Agenda de Eventos ao Vivo -->
+        <article class="card">
+          <div class="card-header-row">
+            <div>
+              <h2>Agenda de Eventos ao Vivo</h2>
+              <p>Horários sincronizados diretamente com a sala Debian (seu fuso horário local).</p>
+            </div>
+            <button id="refreshEventsBtn" type="button" class="btn btn-secondary btn-sm">Atualizar</button>
           </div>
+
+          <div id="eventsFilters" class="events-filters" role="group" aria-label="Filtrar eventos por categoria">
+            <button type="button" class="rank-pill active" data-event-cat="all">Todos</button>
+            <button type="button" class="rank-pill" data-event-cat="minigame">Mini-Games</button>
+            <button type="button" class="rank-pill" data-event-cat="invasion">Invasões</button>
+            <button type="button" class="rank-pill" data-event-cat="bonus">Bônus &amp; Boss</button>
+          </div>
+
+          <div id="eventsFeedback" class="feedback" role="status" style="margin-bottom: 12px;"></div>
+
+          <div id="eventsList" class="events-list">
+            <div class="ranking-empty">Carregando agenda de eventos...</div>
+          </div>
+        </article>
+
+        <!-- Coluna Direita: Status das Salas + Notícias -->
+        <div class="home-side">
+          <article class="card">
+            <div class="card-header">
+              <h2>Status &amp; Salas</h2>
+              <p>Conexão e lotação em tempo real do servidor.</p>
+            </div>
+
+            <div id="roomsList" class="room-list">
+              <div class="room-item">
+                <div class="room-top">
+                  <div class="room-name-wrap">
+                    <span class="room-dot"></span>
+                    <span class="room-name">Debian</span>
+                  </div>
+                  <span class="room-count">Consultando...</span>
+                </div>
+                <div class="room-bar">
+                  <div class="room-bar-fill" style="width: 0%;"></div>
+                </div>
+                <div class="room-meta">
+                  <span>Season 6 Episode 3</span>
+                  <span>PvP Ativo</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="server-specs">
+              <div class="spec-pill">
+                <span>Experiência</span>
+                <strong>1x (1.5x Happy Hour)</strong>
+              </div>
+              <div class="spec-pill">
+                <span>Nível Máximo</span>
+                <strong>400 + ML 200</strong>
+              </div>
+              <div class="spec-pill">
+                <span>Reset</span>
+                <strong>Lv. 350 / 400 • 300 pts</strong>
+              </div>
+              <div class="spec-pill">
+                <span>Limite de Resets</span>
+                <strong>300 Resets</strong>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2>Notícias &amp; Atualizações</h2>
+              <p>Novidades recentes do servidor e do launcher.</p>
+            </div>
+
+            <div class="news-list">
+              <div class="news-item">
+                <div class="news-meta">
+                  <span class="badge badge-green">Servidor</span>
+                  <span class="news-date">Atualização recente</span>
+                </div>
+                <h3>Sala Debian &amp; Agenda de Eventos ao Vivo</h3>
+                <p>
+                  A sala principal foi renomeada para <strong>Debian</strong> e o portal agora exibe
+                  a contagem regressiva em tempo real de todos os eventos, invasões e Happy Hour.
+                </p>
+              </div>
+
+              <div class="news-item">
+                <div class="news-meta">
+                  <span class="badge badge-blue">Portal</span>
+                  <span class="news-date">Novo</span>
+                </div>
+                <h3>Guia Completo End-Game &amp; Navegação por Páginas</h3>
+                <p>
+                  Adicionamos a aba <a href="#tutorial" data-nav="tutorial">Tutorial</a> com as regras reais de Reset,
+                  evolução de 3ª classe, Asas Lv. 3, Socket, Kanturu e Bosses da Season 6.
+                </p>
+              </div>
+
+              <div class="news-item">
+                <div class="news-meta">
+                  <span class="badge">Launcher</span>
+                  <span class="news-date">Windows &amp; Linux</span>
+                </div>
+                <h3>Instalação Automática do Cliente MuMain v1.51.0</h3>
+                <p>
+                  O launcher oficial baixa binários, dados e áudio Season 6 sozinho com retomada automática.
+                  Confira na aba <a href="#download" data-nav="download">Download</a>.
+                </p>
+              </div>
+            </div>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- Painel da Conta (exibido após login) -->
-    <section id="painel-conta" class="dashboard-section hidden" aria-live="polite">
-      <article class="card">
-        <div class="dashboard-header">
-          <div>
-            <div class="dashboard-title">
-              <h2 id="dashLoginName">Minha Conta</h2>
-              <span id="dashAccountState" class="badge badge-green">Normal</span>
-            </div>
-            <p id="dashSubtitle" style="color: var(--text-muted); font-size: 0.88rem; margin-top: 4px;"></p>
-          </div>
-          <div class="dashboard-actions">
-            <button id="toggleChangePwBtn" type="button" class="btn btn-secondary btn-sm">Alterar senha</button>
-            <button id="refreshAccountBtn" type="button" class="btn btn-secondary btn-sm">Atualizar dados</button>
-            <button id="logoutBtn" type="button" class="btn btn-danger btn-sm">Sair</button>
-          </div>
-        </div>
-
-        <div id="dashFeedback" class="feedback" role="status" style="margin-bottom: 16px;"></div>
-
-        <div id="changePasswordBox" class="change-pw-box hidden">
-          <div class="change-pw-header">
-            <h3>Alterar Senha da Conta</h3>
-            <span>Outras sessões abertas serão encerradas automaticamente.</span>
-          </div>
-          <form id="changePasswordForm" class="form-grid" novalidate>
-            <div class="field">
-              <label for="curPassword"><span>Senha Atual</span></label>
-              <div class="input-wrap">
-                <input
-                  id="curPassword"
-                  name="currentPassword"
-                  class="has-toggle"
-                  type="password"
-                  maxlength="20"
-                  required
-                  autocomplete="current-password"
-                  placeholder="Digite sua senha atual"
-                />
-                <button type="button" class="toggle-pw" data-target="curPassword">Mostrar</button>
+    <!-- ==================== PÁGINA: CONTA ==================== -->
+    <section id="page-conta" class="page-view hidden" data-page="conta">
+      <!-- Painel da Conta (somente logado) -->
+      <div id="painel-conta" class="hidden" aria-live="polite">
+        <article class="card">
+          <div class="dashboard-header">
+            <div>
+              <div class="dashboard-title">
+                <h2 id="dashLoginName">Minha Conta</h2>
+                <span id="dashAccountState" class="badge badge-green">Normal</span>
               </div>
+              <p id="dashSubtitle" style="color: var(--text-muted); font-size: 0.88rem; margin-top: 4px;"></p>
             </div>
+            <div class="dashboard-actions">
+              <button id="toggleChangePwBtn" type="button" class="btn btn-secondary btn-sm">Alterar senha</button>
+              <button id="refreshAccountBtn" type="button" class="btn btn-secondary btn-sm">Atualizar dados</button>
+              <button id="logoutBtn" type="button" class="btn btn-danger btn-sm">Sair</button>
+            </div>
+          </div>
 
-            <div class="form-row-2">
+          <div id="dashFeedback" class="feedback" role="status" style="margin-bottom: 16px;"></div>
+
+          <div id="changePasswordBox" class="change-pw-box hidden">
+            <div class="change-pw-header">
+              <h3>Alterar Senha da Conta</h3>
+              <span>Outras sessões abertas serão encerradas automaticamente.</span>
+            </div>
+            <form id="changePasswordForm" class="form-grid" novalidate>
               <div class="field">
-                <label for="newPassword">
-                  <span>Nova Senha</span>
-                  <span class="opt">3 a 20 caracteres</span>
-                </label>
+                <label for="curPassword"><span>Senha Atual</span></label>
                 <div class="input-wrap">
                   <input
-                    id="newPassword"
-                    name="newPassword"
+                    id="curPassword"
+                    name="currentPassword"
                     class="has-toggle"
                     type="password"
-                    minlength="3"
                     maxlength="20"
                     required
-                    autocomplete="new-password"
-                    placeholder="Digite a nova senha"
+                    autocomplete="current-password"
+                    placeholder="Digite sua senha atual"
                   />
-                  <button type="button" class="toggle-pw" data-target="newPassword">Mostrar</button>
+                  <button type="button" class="toggle-pw" data-target="curPassword">Mostrar</button>
                 </div>
               </div>
 
-              <div class="field">
-                <label for="confirmNewPassword"><span>Confirmar Nova Senha</span></label>
-                <div class="input-wrap">
-                  <input
-                    id="confirmNewPassword"
-                    name="confirmNewPassword"
-                    class="has-toggle"
-                    type="password"
-                    minlength="3"
-                    maxlength="20"
-                    required
-                    autocomplete="new-password"
-                    placeholder="Repita a nova senha"
-                  />
-                  <button type="button" class="toggle-pw" data-target="confirmNewPassword">Mostrar</button>
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="newPassword">
+                    <span>Nova Senha</span>
+                    <span class="opt">3 a 20 caracteres</span>
+                  </label>
+                  <div class="input-wrap">
+                    <input
+                      id="newPassword"
+                      name="newPassword"
+                      class="has-toggle"
+                      type="password"
+                      minlength="3"
+                      maxlength="20"
+                      required
+                      autocomplete="new-password"
+                      placeholder="Digite a nova senha"
+                    />
+                    <button type="button" class="toggle-pw" data-target="newPassword">Mostrar</button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="confirmNewPassword"><span>Confirmar Nova Senha</span></label>
+                  <div class="input-wrap">
+                    <input
+                      id="confirmNewPassword"
+                      name="confirmNewPassword"
+                      class="has-toggle"
+                      type="password"
+                      minlength="3"
+                      maxlength="20"
+                      required
+                      autocomplete="new-password"
+                      placeholder="Repita a nova senha"
+                    />
+                    <button type="button" class="toggle-pw" data-target="confirmNewPassword">Mostrar</button>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div id="changePwFeedback" class="feedback" role="status" aria-live="polite"></div>
+              <div id="changePwFeedback" class="feedback" role="status" aria-live="polite"></div>
 
-            <div class="change-pw-actions">
-              <button id="changePwSubmitBtn" type="submit" class="btn btn-primary btn-sm">Salvar Nova Senha</button>
-              <button id="cancelChangePwBtn" type="button" class="btn btn-secondary btn-sm">Cancelar</button>
-            </div>
-          </form>
-        </div>
-
-        <div id="accountMetrics" class="account-metrics"></div>
-
-        <div class="chars-heading">
-          <h3>Meus Personagens</h3>
-          <span id="charsCountText">0 personagens</span>
-        </div>
-
-        <div id="charactersGrid" class="chars-grid"></div>
-      </article>
-    </section>
-
-    <section class="main-grid">
-      <!-- Conta: Entrar / Criar Conta -->
-      <article id="conta" class="card">
-        <div class="auth-tabs" role="tablist" aria-label="Acesso à conta">
-          <button type="button" id="tabBtnLogin" class="auth-tab" role="tab" aria-selected="false">
-            Entrar na Conta
-          </button>
-          <button type="button" id="tabBtnRegister" class="auth-tab active" role="tab" aria-selected="true">
-            Criar Conta
-          </button>
-        </div>
-
-        <!-- Painel Login -->
-        <div id="panelLogin" class="hidden">
-          <div class="card-header">
-            <h2>Entrar na Conta</h2>
-            <p>Acesse pelo celular ou PC para consultar seus personagens, atributos, Zen e equipamentos.</p>
+              <div class="change-pw-actions">
+                <button id="changePwSubmitBtn" type="submit" class="btn btn-primary btn-sm">Salvar Nova Senha</button>
+                <button id="cancelChangePwBtn" type="button" class="btn btn-secondary btn-sm">Cancelar</button>
+              </div>
+            </form>
           </div>
 
-          <form id="loginForm" class="form-grid" novalidate>
-            <div class="field">
-              <label for="loginUser"><span>Login</span></label>
-              <input
-                id="loginUser"
-                name="loginName"
-                type="text"
-                maxlength="10"
-                required
-                autocomplete="username"
-                placeholder="Seu login do jogo"
-              />
-            </div>
+          <div id="accountMetrics" class="account-metrics"></div>
 
-            <div class="field">
-              <label for="loginPass"><span>Senha</span></label>
-              <div class="input-wrap">
-                <input
-                  id="loginPass"
-                  name="password"
-                  class="has-toggle"
-                  type="password"
-                  maxlength="20"
-                  required
-                  autocomplete="current-password"
-                  placeholder="Sua senha do jogo"
-                />
-                <button type="button" class="toggle-pw" data-target="loginPass">Mostrar</button>
-              </div>
-            </div>
+          <div class="chars-heading">
+            <h3>Meus Personagens</h3>
+            <span id="charsCountText">0 personagens</span>
+          </div>
 
-            <div id="loginFeedback" class="feedback" role="status" aria-live="polite"></div>
+          <div id="charactersGrid" class="chars-grid"></div>
+        </article>
+      </div>
 
-            <button id="loginSubmitBtn" type="submit" class="btn btn-primary" style="width: 100%;">
-              Entrar e Ver Personagens
+      <!-- Acesso / Cadastro (oculto completamente quando logado) -->
+      <div id="authCardWrap" class="account-guest-grid">
+        <article id="conta" class="card">
+          <div class="auth-tabs" role="tablist" aria-label="Acesso à conta">
+            <button type="button" id="tabBtnLogin" class="auth-tab" role="tab" aria-selected="false">
+              Entrar na Conta
             </button>
-          </form>
-        </div>
-
-        <!-- Painel Cadastro -->
-        <div id="panelRegister">
-          <div class="card-header">
-            <h2>Criar Conta</h2>
-            <p>Sua conta fica ativa imediatamente após o cadastro.</p>
+            <button type="button" id="tabBtnRegister" class="auth-tab active" role="tab" aria-selected="true">
+              Criar Conta
+            </button>
           </div>
 
-          <form id="registerForm" class="form-grid" novalidate>
-            <!-- Honeypot anti-bot -->
-            <div class="hp-field" aria-hidden="true">
-              <label for="website">Website</label>
-              <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          <!-- Painel Login -->
+          <div id="panelLogin" class="hidden">
+            <div class="card-header">
+              <h2>Entrar na Conta</h2>
+              <p>Acesse pelo celular ou PC para consultar seus personagens, atributos, Zen e equipamentos.</p>
             </div>
 
-            <div class="field">
-              <label for="loginName">
-                <span>Login</span>
-                <span class="opt">3 a 10 caracteres</span>
-              </label>
-              <input
-                id="loginName"
-                name="loginName"
-                type="text"
-                minlength="3"
-                maxlength="10"
-                required
-                autocomplete="username"
-                placeholder="Ex: cavaleiro"
-              />
-              <span class="hint">Letras, números ou símbolos ASCII sem espaços nem acentos.</span>
-            </div>
-
-            <div class="form-row-2">
+            <form id="loginForm" class="form-grid" novalidate>
               <div class="field">
-                <label for="password">
-                  <span>Senha</span>
-                  <span class="opt">3 a 20 caracteres</span>
-                </label>
+                <label for="loginUser"><span>Login</span></label>
+                <input
+                  id="loginUser"
+                  name="loginName"
+                  type="text"
+                  maxlength="10"
+                  required
+                  autocomplete="username"
+                  placeholder="Seu login do jogo"
+                />
+              </div>
+
+              <div class="field">
+                <label for="loginPass"><span>Senha</span></label>
                 <div class="input-wrap">
                   <input
-                    id="password"
+                    id="loginPass"
                     name="password"
                     class="has-toggle"
                     type="password"
-                    minlength="3"
                     maxlength="20"
                     required
-                    autocomplete="new-password"
-                    placeholder="Digite sua senha"
+                    autocomplete="current-password"
+                    placeholder="Sua senha do jogo"
                   />
-                  <button type="button" class="toggle-pw" data-target="password">Mostrar</button>
+                  <button type="button" class="toggle-pw" data-target="loginPass">Mostrar</button>
                 </div>
               </div>
 
-              <div class="field">
-                <label for="confirmPassword">
-                  <span>Confirmar Senha</span>
-                </label>
-                <div class="input-wrap">
-                  <input
-                    id="confirmPassword"
-                    name="confirmPassword"
-                    class="has-toggle"
-                    type="password"
-                    minlength="3"
-                    maxlength="20"
-                    required
-                    autocomplete="new-password"
-                    placeholder="Repita a senha"
-                  />
-                  <button type="button" class="toggle-pw" data-target="confirmPassword">Mostrar</button>
-                </div>
-              </div>
+              <div id="loginFeedback" class="feedback" role="status" aria-live="polite"></div>
+
+              <button id="loginSubmitBtn" type="submit" class="btn btn-primary" style="width: 100%;">
+                Entrar e Ver Personagens
+              </button>
+            </form>
+          </div>
+
+          <!-- Painel Cadastro -->
+          <div id="panelRegister">
+            <div class="card-header">
+              <h2>Criar Conta</h2>
+              <p>Sua conta fica ativa imediatamente após o cadastro.</p>
             </div>
 
-            <div class="form-row-2">
-              <div class="field">
-                <label for="email">
-                  <span>E-mail</span>
-                  <span class="opt">Opcional</span>
-                </label>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  maxlength="120"
-                  autocomplete="email"
-                  placeholder="voce@exemplo.com"
-                />
+            <form id="registerForm" class="form-grid" novalidate>
+              <div class="hp-field" aria-hidden="true">
+                <label for="website">Website</label>
+                <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
               </div>
 
               <div class="field">
-                <label for="securityCode">
-                  <span>Código de Exclusão</span>
-                  <span class="opt">Opcional • 7 números</span>
+                <label for="loginName">
+                  <span>Login</span>
+                  <span class="opt">3 a 10 caracteres</span>
                 </label>
                 <input
-                  id="securityCode"
-                  name="securityCode"
+                  id="loginName"
+                  name="loginName"
                   type="text"
-                  inputmode="numeric"
-                  maxlength="7"
-                  placeholder="Ex: 1234567"
+                  minlength="3"
+                  maxlength="10"
+                  required
+                  autocomplete="username"
+                  placeholder="Ex: cavaleiro"
                 />
+                <span class="hint">Letras, números ou símbolos ASCII sem espaços nem acentos.</span>
               </div>
-            </div>
 
-            <div id="formFeedback" class="feedback" role="status" aria-live="polite"></div>
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="password">
+                    <span>Senha</span>
+                    <span class="opt">3 a 20 caracteres</span>
+                  </label>
+                  <div class="input-wrap">
+                    <input
+                      id="password"
+                      name="password"
+                      class="has-toggle"
+                      type="password"
+                      minlength="3"
+                      maxlength="20"
+                      required
+                      autocomplete="new-password"
+                      placeholder="Digite sua senha"
+                    />
+                    <button type="button" class="toggle-pw" data-target="password">Mostrar</button>
+                  </div>
+                </div>
 
-            <button id="submitBtn" type="submit" class="btn btn-primary" style="width: 100%;">
-              Criar Conta no MU LINUX
-            </button>
-          </form>
-        </div>
-      </article>
+                <div class="field">
+                  <label for="confirmPassword">
+                    <span>Confirmar Senha</span>
+                  </label>
+                  <div class="input-wrap">
+                    <input
+                      id="confirmPassword"
+                      name="confirmPassword"
+                      class="has-toggle"
+                      type="password"
+                      minlength="3"
+                      maxlength="20"
+                      required
+                      autocomplete="new-password"
+                      placeholder="Repita a senha"
+                    />
+                    <button type="button" class="toggle-pw" data-target="confirmPassword">Mostrar</button>
+                  </div>
+                </div>
+              </div>
 
-      <!-- Download -->
-      <article id="download" class="card">
-        <div class="card-header">
-          <h2>Baixar Launcher Oficial</h2>
-          <p>Na primeira execução, o launcher baixa e configura o cliente completo sozinho.</p>
-        </div>
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="email">
+                    <span>E-mail</span>
+                    <span class="opt">Opcional</span>
+                  </label>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    maxlength="120"
+                    autocomplete="email"
+                    placeholder="voce@exemplo.com"
+                  />
+                </div>
 
-        <div class="download-list">
-          <a id="dlWin" class="dl-item featured" href="#" rel="noopener">
-            <div class="dl-info">
-              <strong>Windows (64-bit)</strong>
-              <span>MuLinux-win-x64.exe • Executável único, só abrir</span>
-            </div>
-            <span class="dl-badge">Baixar .EXE</span>
-          </a>
+                <div class="field">
+                  <label for="securityCode">
+                    <span>Código de Exclusão</span>
+                    <span class="opt">Opcional • 7 números</span>
+                  </label>
+                  <input
+                    id="securityCode"
+                    name="securityCode"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="7"
+                    placeholder="Ex: 1234567"
+                  />
+                </div>
+              </div>
 
-          <a id="dlLinuxAppImage" class="dl-item" href="#" rel="noopener">
-            <div class="dl-info">
-              <strong>Linux (AppImage)</strong>
-              <span>MuLinux-x86_64.AppImage • Portátil para a maioria das distros</span>
-            </div>
-            <span class="dl-badge">Baixar AppImage</span>
-          </a>
+              <div id="formFeedback" class="feedback" role="status" aria-live="polite"></div>
 
-          <a id="dlLinuxBin" class="dl-item" href="#" rel="noopener">
-            <div class="dl-info">
-              <strong>Linux (Binário Nativo)</strong>
-              <span>MuLinux-linux-x64 • Executável standalone</span>
-            </div>
-            <span class="dl-badge">Baixar Binário</span>
-          </a>
-        </div>
+              <button id="submitBtn" type="submit" class="btn btn-primary" style="width: 100%;">
+                Criar Conta no MU LINUX
+              </button>
+            </form>
+          </div>
+        </article>
 
-        <div class="info-box">
-          <strong>Instalação automática integrada:</strong> ~770 MB de download (~1,2 GB em disco) em 3 etapas
-          (binários MuMain v1.51.0, dados oficiais e pacote de áudio Season 6), com <strong>retomada automática</strong>
-          caso a conexão caia.
-        </div>
+        <article class="card">
+          <div class="card-header">
+            <h2>Sobre sua Conta</h2>
+            <p>A mesma conta funciona no jogo e no painel web.</p>
+          </div>
 
-        <details>
-          <summary>Aviso do Windows SmartScreen</summary>
-          <p>
-            Por ser um executável independente sem certificado pago, o Windows pode exibir
-            <em>"O Windows protegeu o computador"</em>. Clique em <strong>Mais informações</strong> e depois em
-            <strong>Executar assim mesmo</strong>.
-          </p>
-        </details>
+          <ul class="side-list">
+            <li>
+              <strong>Ativação imediata</strong>
+              Não é necessário confirmar e-mail. Criou a conta, já pode entrar na sala <strong>Debian</strong> pelo launcher.
+            </li>
+            <li>
+              <strong>Painel completo no PC e celular</strong>
+              Acompanhe nível, Master Level, resets, atributos, saldo de Zen no baú/mochila e itens equipados.
+            </li>
+            <li>
+              <strong>Troca de senha segura</strong>
+              Ao alterar a senha pelo painel, sessões antigas são encerradas automaticamente.
+            </li>
+          </ul>
 
-        <details>
-          <summary>Como executar no Linux</summary>
-          <p>Conceda permissão de execução ao arquivo baixado e abra normalmente:</p>
-          <pre>chmod +x MuLinux-x86_64.AppImage
-./MuLinux-x86_64.AppImage</pre>
-        </details>
-
-        <p style="margin-top: 14px; font-size: 0.84rem; color: var(--text-dim);">
-          Todas as versões e notas de lançamento estão disponíveis em
-          <a id="dlReleases" href="#" target="_blank" rel="noopener">GitHub Releases</a>.
-        </p>
-      </article>
+          <div style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px;">
+            <a href="#download" class="btn btn-secondary btn-sm" data-nav="download">Baixar Launcher</a>
+            <a href="#tutorial" class="btn btn-secondary btn-sm" data-nav="tutorial">Ler Tutorial</a>
+          </div>
+        </article>
+      </div>
     </section>
 
-    <section id="ranking" class="ranking-section">
+    <!-- ==================== PÁGINA: RANKING ==================== -->
+    <section id="page-ranking" class="page-view hidden" data-page="ranking">
       <article class="card">
         <div class="ranking-header">
           <div>
             <h2>Ranking do Servidor</h2>
-            <p>Top personagens e guildas do MU LINUX em tempo real (contas de GM ocultas).</p>
+            <p>Top personagens e guildas da sala Debian em tempo real (contas de GM ocultas).</p>
           </div>
           <div class="ranking-meta">
             <span id="rankingUpdatedText" class="ranking-updated">Carregando ranking...</span>
@@ -1884,32 +2499,322 @@
       </article>
     </section>
 
-    <section id="como-jogar" class="steps-section">
-      <h2 class="section-title">Comece a jogar em 3 passos</h2>
-      <div class="steps-grid">
-        <div class="step-card">
-          <span class="step-num">1</span>
-          <h3>Crie sua conta acima</h3>
-          <p>Escolha um login de 3 a 10 caracteres e uma senha. Não precisa confirmar e-mail para entrar no jogo.</p>
+    <!-- ==================== PÁGINA: TUTORIAL & END-GAME ==================== -->
+    <section id="page-tutorial" class="page-view hidden" data-page="tutorial">
+      <div class="page-intro">
+        <div>
+          <h1>Tutorial &amp; Guia End-Game</h1>
+          <p>Do primeiro login na sala Debian até 3ª classe, Master Level 200, Asas Lv. 3, Socket e Bosses da Season 6.</p>
         </div>
-        <div class="step-card">
-          <span class="step-num">2</span>
-          <h3>Abra o MU LINUX Launcher</h3>
-          <p>Baixe a versão do seu sistema (Windows ou Linux). O launcher baixa o cliente MuMain v1.51.0 automaticamente.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <a href="#inicio" class="btn btn-secondary btn-sm" data-nav="inicio">Ver Horários dos Eventos</a>
+          <a href="#download" class="btn btn-primary btn-sm" data-nav="download">Baixar Launcher</a>
         </div>
-        <div class="step-card">
-          <span class="step-num">3</span>
-          <h3>Clique em JOGAR</h3>
-          <p>Ajuste resolução e áudio no próprio launcher, entre com sua conta recém-criada e escolha sua classe.</p>
+      </div>
+
+      <div class="tutorial-stack">
+        <!-- 1. Primeiros Passos -->
+        <article class="card">
+          <div class="card-header">
+            <h2>1. Primeiros Passos</h2>
+            <p>Tudo o que você precisa para começar no MU LINUX em poucos minutos.</p>
+          </div>
+
+          <div class="steps-grid">
+            <div class="step-card">
+              <span class="step-num">1</span>
+              <h3>Crie ou acesse sua conta</h3>
+              <p>Escolha um login de 3 a 10 caracteres na aba <a href="#conta" data-nav="conta">Conta</a>. A ativação é imediata, sem confirmação por e-mail.</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">2</span>
+              <h3>Abra o MU LINUX Launcher</h3>
+              <p>Baixe a versão para Windows ou Linux na aba <a href="#download" data-nav="download">Download</a>. Ele instala o cliente MuMain v1.51.0 e os áudios automaticamente.</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">3</span>
+              <h3>Entre na sala Debian</h3>
+              <p>Ajuste resolução e áudio no launcher, clique em <strong>JOGAR</strong>, escolha a sala <strong>Debian</strong> e aproveite os eventos de EXP e invasões.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. Sistema de Reset -->
+        <article class="card">
+          <div class="card-header">
+            <h2>2. Sistema de Reset do MU LINUX</h2>
+            <p>Configuração ativa na sala Debian — progressão clássica com incentivo nos primeiros resets.</p>
+          </div>
+
+          <div class="reset-grid">
+            <div class="metric-box">
+              <span class="label">Resets 1 a 10</span>
+              <span class="value gold">Nível 350</span>
+            </div>
+            <div class="metric-box">
+              <span class="label">Resets 11 a 300</span>
+              <span class="value gold">Nível 400</span>
+            </div>
+            <div class="metric-box">
+              <span class="label">Pontos por Reset</span>
+              <span class="value">300 pts acumulativos</span>
+            </div>
+            <div class="metric-box">
+              <span class="label">Custo em Zen</span>
+              <span class="value">500.000 × nº do reset</span>
+            </div>
+            <div class="metric-box">
+              <span class="label">Limite Máximo</span>
+              <span class="value">300 Resets</span>
+            </div>
+          </div>
+
+          <div class="info-box" style="margin-bottom: 0;">
+            <strong>Como funciona:</strong> ao atingir o nível necessário e ter o Zen na mochila, use o comando <strong>/reset</strong> no jogo (ou NPC de Reset).
+            Seus atributos voltam à base e você recebe <strong>300 pontos × total de resets</strong> para redistribuir livremente, retornando ao <strong>Lv. 1</strong> na cidade inicial (o personagem desloga automaticamente para aplicar o reset).
+            <strong>Nenhum item especial é exigido</strong> para resetar.
+          </div>
+        </article>
+
+        <!-- 3. Guia End-Game Season 6 -->
+        <article class="card">
+          <div class="card-header">
+            <h2>3. Guia End-Game — Season 6 Episode 3</h2>
+            <p>Os marcos principais para maximizar seu personagem após dominar o ciclo de resets.</p>
+          </div>
+
+          <div class="guide-grid">
+            <div class="guide-card">
+              <div class="guide-card-head">
+                <h3>3ª Classe &amp; Master Level (ML 200)</h3>
+                <span class="badge badge-blue">Lv. 400</span>
+              </div>
+              <p>A evolução final libera as Asas Lv. 3 e a árvore de talentos <strong>Master Skill Tree</strong> (tecla <strong>A</strong>).</p>
+              <ul class="guide-list">
+                <li><strong>Pré-requisitos:</strong> concluir a 2ª classe (Lv. 150 em Devias — Sebina) e a quest de Marlon (Lv. 220 para DK/DW/Elf).</li>
+                <li><strong>Parte 1 (Lv. 380+):</strong> fale com <strong>Priest Devin</strong> em Crywolf e colete <em>Flame of Death Beam Knight</em> (Tarkan), <em>Horn of Hell Maine</em> (Aida) e <em>Feather of Phoenix</em> (Icarus).</li>
+                <li><strong>Parte 2 e 3 (Lv. 400):</strong> entre em <strong>Balgass Barracks</strong> pelo NPC Gatekeeper em Crywolf, derrote 10 de cada monstro Balram/Death Spirit/Soram e finalize a <strong>Dark Elf</strong> no Refuge.</li>
+                <li><strong>Master Level:</strong> após a 3ª classe, mapas de alto nível (Kanturu, Raklion, Swamp of Calmness, Barracks e eventos) dão Master EXP até o <strong>ML 200</strong>.</li>
+              </ul>
+            </div>
+
+            <div class="guide-card">
+              <div class="guide-card-head">
+                <h3>Asas Nível 2 e Nível 3</h3>
+                <span class="badge">Chaos Machine</span>
+              </div>
+              <p>Forjadas no <strong>Chaos Goblin</strong> em Noria. Sempre garanta itens com <strong>Luck</strong> para aumentar a taxa de sucesso.</p>
+              <ul class="guide-list">
+                <li><strong>Asa Lv. 2 / Capa:</strong> Asa Lv. 1 + <em>Loch's Feather</em> (ou <em>Crest of Monarch</em> para DL) + Jewel of Chaos + item Excellent (+4/+4 opt aumenta chance).</li>
+                <li><strong>Passo 1 (Feather of Condor):</strong> Asa Lv. 2 (+9/+4 opt) + item <strong>Ancient</strong> (+7/+4 opt) + Chaos + Creation + pack de 10x Soul.</li>
+                <li><strong>Passo 2 (Asa Lv. 3):</strong> <em>Feather of Condor</em> + <em>Flame of Condor</em> (drop em Barracks) + item Excellent (+9/+4 opt) + Chaos + Creation + 10x Bless + 10x Soul.</li>
+              </ul>
+            </div>
+
+            <div class="guide-card">
+              <div class="guide-card-head">
+                <h3>Equipamentos: Ancient, 380 &amp; Socket</h3>
+                <span class="badge badge-purple">Builds</span>
+              </div>
+              <p>Combine diferentes tiers de equipamento de acordo com seu foco (PvE / Boss ou PvP).</p>
+              <ul class="guide-list">
+                <li><strong>Excellent:</strong> farm inicial via <strong>Golden Invasion</strong> (Box of Kundun +1 a +5) e drops em mapas altos.</li>
+                <li><strong>Ancient:</strong> obtidos em <strong>Chaos Castle</strong>, <strong>Land of Trials</strong> e no <strong>Kundun (Kalima 7)</strong>. Entregam o maior DPS em PvE (Double Damage / Ignore Defense).</li>
+                <li><strong>Itens Nível 380 (Opção Rosa PvP):</strong> combine o item 380 + <strong>Jewel of Guardian</strong> + <strong>Jewel of Harmony</strong> na Chaos Machine para desbloquear bônus de SD e ataque PvP.</li>
+                <li><strong>Itens Socket (Season 6):</strong> drope peças com slots em <strong>Raklion</strong> e <strong>Swamp of Calmness</strong>. Extraia Seeds e monte <strong>Seed Spheres</strong> no <em>Seed Master</em> e encaixe no <em>Seed Researcher</em> em Elbeland.</li>
+              </ul>
+            </div>
+
+            <div class="guide-card">
+              <div class="guide-card-head">
+                <h3>Kanturu &amp; Jewel of Harmony</h3>
+                <span class="badge badge-green">Refinery</span>
+              </div>
+              <p>Opções amarelas de <strong>Jewel of Harmony</strong> fazem diferença decisiva tanto em PvP quanto contra chefes.</p>
+              <ul class="guide-list">
+                <li><strong>Gemstones:</strong> coletadas matando monstros em <em>Kanturu Ruins</em> e <em>Kanturu Relics</em>.</li>
+                <li><strong>Evento Kanturu (Maya &amp; Nightmare):</strong> equipe o <em>Moonstone Pendant</em> e entre pela <strong>Gateway Machine</strong> em Kanturu Relics.</li>
+                <li><strong>Refinery Tower:</strong> vencendo Nightmare, a torre fica aberta por <strong>23 horas</strong> para todos os jogadores refinarem Gemstones em <strong>Jewel of Harmony</strong> na NPC <strong>Elpis</strong>.</li>
+                <li><strong>Dica:</strong> use <em>Lower/Higher Refining Stone</em> para subir o nível da opção amarela no item.</li>
+              </ul>
+            </div>
+
+            <div class="guide-card">
+              <div class="guide-card-head">
+                <h3>World Bosses &amp; Drops Raros</h3>
+                <span class="badge badge-red">End-Game PvE</span>
+              </div>
+              <p>Monte uma party equilibrada (Buff de Elf, Inner de DK, Soul Barrier de SM) para derrubar os chefes da Season 6.</p>
+              <ul class="guide-list">
+                <li><strong>Kundun (Kalima 7):</strong> principal fonte recorrente de itens <strong>Ancient</strong> e Excellent de alto tier.</li>
+                <li><strong>Selupan (Raklion Hatchery):</strong> chefe de gelo que dropa armas e sets <strong>Socket</strong> top de linha.</li>
+                <li><strong>Medusa (Swamp of Calmness):</strong> boss avançado com drops de alto nível e joias valiosas.</li>
+                <li><strong>Erohim (Land of Trials):</strong> chefe exclusivo da aliança vencedora do Castle Siege.</li>
+              </ul>
+            </div>
+
+            <div class="guide-card">
+              <div class="guide-card-head">
+                <h3>Gens, Vulcanus &amp; Happy Hour</h3>
+                <span class="badge">PvP &amp; EXP</span>
+              </div>
+              <p>Aproveite os bônus de facção e os eventos agendados na página inicial para evoluir mais rápido.</p>
+              <ul class="guide-list">
+                <li><strong>Sistema Gens (Lv. 50+):</strong> escolha entre <strong>Duprian</strong> (NPC em Lorencia) ou <strong>Vanert</strong> (NPC em Noria).</li>
+                <li><strong>BattleZone (Vulcanus):</strong> mapa de conflito entre famílias Gens que rende pontos de contribuição e patente.</li>
+                <li><strong>Happy Hour (1.5x EXP):</strong> ocorre periodicamente com duração de <strong>1 hora</strong> em todo o servidor — ideal para fechar os últimos níveis do reset ou farmar Master Level.</li>
+                <li><strong>Moss Merchant:</strong> visite <strong>Elbeland (22, 225)</strong> quando o evento abrir para tentar armas raras por 1.000.000 Zen.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. Comandos Úteis -->
+        <article class="card">
+          <div class="card-header">
+            <h2>4. Comandos Úteis no Jogo</h2>
+            <p>Atalhos rápidos para o dia a dia dentro da sala Debian.</p>
+          </div>
+
+          <div class="cmd-grid">
+            <div class="cmd-item">
+              <code>/reset</code>
+              <span>Executa o reset quando atingir Lv. 350 (1–10) ou Lv. 400 (11+).</span>
+            </div>
+            <div class="cmd-item">
+              <code>/add str|agi|vit|ene|cmd QTD</code>
+              <span>Distribui pontos de atributos rapidamente sem clicar um por um.</span>
+            </div>
+            <div class="cmd-item">
+              <code>/post mensagem</code>
+              <span>Envia mensagem global no chat para todos os jogadores online.</span>
+            </div>
+            <div class="cmd-item">
+              <code>/move Mapa</code>
+              <span>Teleporta rapidamente para mapas liberados (ou use a tecla <strong>M</strong>).</span>
+            </div>
+            <div class="cmd-item">
+              <code>Tecla Z</code>
+              <span>Abre e configura o <strong>MU Helper</strong> oficial da Season 6 (auto-farm).</span>
+            </div>
+            <div class="cmd-item">
+              <code>Tecla A</code>
+              <span>Abre a <strong>Master Skill Tree</strong> após concluir a quest da 3ª classe.</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== PÁGINA: DOWNLOAD ==================== -->
+    <section id="page-download" class="page-view hidden" data-page="download">
+      <div class="page-intro">
+        <div>
+          <h1>Baixar MU LINUX Launcher</h1>
+          <p>Na primeira execução, o launcher baixa e configura o cliente completo MuMain v1.51.0 sozinho.</p>
         </div>
+      </div>
+
+      <div class="download-grid">
+        <article class="card">
+          <div class="card-header">
+            <h2>Launcher Oficial</h2>
+            <p>Escolha a versão compatível com o seu sistema operacional.</p>
+          </div>
+
+          <div class="download-list">
+            <a id="dlWin" class="dl-item featured" href="#" rel="noopener">
+              <div class="dl-info">
+                <strong>Windows (64-bit)</strong>
+                <span>MuLinux-win-x64.exe • Executável único, só abrir</span>
+              </div>
+              <span class="dl-badge">Baixar .EXE</span>
+            </a>
+
+            <a id="dlLinuxAppImage" class="dl-item" href="#" rel="noopener">
+              <div class="dl-info">
+                <strong>Linux (AppImage)</strong>
+                <span>MuLinux-x86_64.AppImage • Portátil para a maioria das distros</span>
+              </div>
+              <span class="dl-badge">Baixar AppImage</span>
+            </a>
+
+            <a id="dlLinuxBin" class="dl-item" href="#" rel="noopener">
+              <div class="dl-info">
+                <strong>Linux (Binário Nativo)</strong>
+                <span>MuLinux-linux-x64 • Executável standalone</span>
+              </div>
+              <span class="dl-badge">Baixar Binário</span>
+            </a>
+          </div>
+
+          <div class="info-box">
+            <strong>Instalação automática integrada:</strong> ~770 MB de download (~1,2 GB em disco) em 3 etapas
+            (binários MuMain v1.51.0, dados oficiais e pacote de áudio Season 6), com <strong>retomada automática</strong>
+            caso a conexão caia.
+          </div>
+
+          <details>
+            <summary>Aviso do Windows SmartScreen</summary>
+            <p>
+              Por ser um executável independente sem certificado pago, o Windows pode exibir
+              <em>"O Windows protegeu o computador"</em>. Clique em <strong>Mais informações</strong> e depois em
+              <strong>Executar assim mesmo</strong>.
+            </p>
+          </details>
+
+          <details>
+            <summary>Como executar no Linux</summary>
+            <p>Conceda permissão de execução ao arquivo baixado e abra normalmente:</p>
+            <pre>chmod +x MuLinux-x86_64.AppImage
+./MuLinux-x86_64.AppImage</pre>
+          </details>
+
+          <p style="margin-top: 14px; font-size: 0.84rem; color: var(--text-dim);">
+            Todas as versões e notas de lançamento estão disponíveis em
+            <a id="dlReleases" href="#" target="_blank" rel="noopener">GitHub Releases</a>.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2>Recursos do Launcher</h2>
+            <p>Feito sob medida para Windows e Linux.</p>
+          </div>
+
+          <ul class="side-list">
+            <li>
+              <strong>Status em tempo real da sala Debian</strong>
+              Exibe status online, ping e quantidade de jogadores conectados diretamente na tela inicial.
+            </li>
+            <li>
+              <strong>Configurações integradas</strong>
+              Ajuste resolução, modo janela/tela cheia, volume de som/música e login salvo sem editar arquivos manualmente.
+            </li>
+            <li>
+              <strong>Verificação e reparo de arquivos</strong>
+              Valide e repare arquivos do cliente com um clique sempre que precisar.
+            </li>
+            <li>
+              <strong>Auto-atualização via GitHub</strong>
+              Quando sair uma versão nova do launcher, o aviso aparece automaticamente no rodapé.
+            </li>
+          </ul>
+        </article>
       </div>
     </section>
   </main>
 
   <footer>
     <div class="container footer-inner">
-      <span>MU LINUX • Servidor OpenMU Season 6 Episode 3</span>
-      <a id="footerRepo" href="#" target="_blank" rel="noopener">Projeto no GitHub</a>
+      <span>MU LINUX • OpenMU Season 6 Episode 3 • Sala Debian</span>
+      <div class="footer-links">
+        <a href="#inicio" data-nav="inicio">Início</a>
+        <a href="#ranking" data-nav="ranking">Ranking</a>
+        <a href="#tutorial" data-nav="tutorial">Tutorial</a>
+        <a href="#download" data-nav="download">Download</a>
+        <a id="footerRepo" href="#" target="_blank" rel="noopener">GitHub</a>
+      </div>
     </div>
   </footer>
 
@@ -1931,6 +2836,28 @@
       const statusPill = document.getElementById("serverStatusPill");
       const statusText = document.getElementById("serverStatusText");
       const playersBadge = document.getElementById("serverPlayersBadge");
+      const roomsList = document.getElementById("roomsList");
+
+      // Auth-aware navigation & CTA elements
+      const navLoginLink = document.getElementById("navLoginLink");
+      const navRegisterLink = document.getElementById("navRegisterLink");
+      const navMyAccountLink = document.getElementById("navMyAccountLink");
+      const mobileLoginLink = document.getElementById("mobileLoginLink");
+      const mobileRegisterLink = document.getElementById("mobileRegisterLink");
+      const mobileMyAccountLink = document.getElementById("mobileMyAccountLink");
+      const topbarUserChip = document.getElementById("topbarUserChip");
+      const topbarUserName = document.getElementById("topbarUserName");
+      const heroRegisterBtn = document.getElementById("heroRegisterBtn");
+      const heroLoginBtn = document.getElementById("heroLoginBtn");
+      const heroMyAccountBtn = document.getElementById("heroMyAccountBtn");
+      const heroRankingBtn = document.getElementById("heroRankingBtn");
+
+      const dashboardSection = document.getElementById("painel-conta");
+      const authCardWrap = document.getElementById("authCardWrap");
+
+      let isAuthenticated = false;
+      let currentPage = "inicio";
+      let rankingLoadedOnce = false;
 
       function escapeHtml(str) {
         return String(str ?? "")
@@ -1963,6 +2890,211 @@
         }
       }
 
+      function formatLocalTime(iso) {
+        if (!iso) return "—";
+        try {
+          const d = new Date(iso);
+          if (isNaN(d.getTime())) return "—";
+          return d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+        } catch (_) {
+          return "—";
+        }
+      }
+
+      function formatCountdown(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        const pad = (v) => String(v).padStart(2, "0");
+        return pad(h) + ":" + pad(m) + ":" + pad(s);
+      }
+
+      function showBoxFeedback(el, type, msg) {
+        if (!msg) {
+          el.className = "feedback";
+          el.textContent = "";
+          return;
+        }
+        el.className = "feedback show " + type;
+        el.textContent = msg;
+      }
+
+      // ==================== AUTH STATE UI ====================
+      function updateAuthVisibility(loggedIn, loginName) {
+        isAuthenticated = !!loggedIn;
+
+        // Completely hide Login / Register buttons & links when logged in
+        navLoginLink.classList.toggle("hidden", isAuthenticated);
+        navRegisterLink.classList.toggle("hidden", isAuthenticated);
+        mobileLoginLink.classList.toggle("hidden", isAuthenticated);
+        mobileRegisterLink.classList.toggle("hidden", isAuthenticated);
+
+        navMyAccountLink.classList.toggle("hidden", !isAuthenticated);
+        mobileMyAccountLink.classList.toggle("hidden", !isAuthenticated);
+        topbarUserChip.classList.toggle("hidden", !isAuthenticated);
+
+        heroRegisterBtn.classList.toggle("hidden", isAuthenticated);
+        heroLoginBtn.classList.toggle("hidden", isAuthenticated);
+        heroMyAccountBtn.classList.toggle("hidden", !isAuthenticated);
+        heroRankingBtn.classList.toggle("hidden", !isAuthenticated);
+
+        authCardWrap.classList.toggle("hidden", isAuthenticated);
+        dashboardSection.classList.toggle("hidden", !isAuthenticated);
+
+        if (isAuthenticated && loginName) {
+          topbarUserName.textContent = loginName;
+        }
+      }
+
+      // ==================== ROUTER (MULTI-PAGE SPA) ====================
+      const PAGE_TITLES = {
+        inicio: "MU LINUX — Season 6 Episode 3 | Portal Oficial",
+        conta: "Minha Conta — MU LINUX",
+        ranking: "Ranking — MU LINUX",
+        tutorial: "Tutorial & End-Game — MU LINUX",
+        download: "Download do Launcher — MU LINUX"
+      };
+
+      const HASH_ALIASES = {
+        "": { page: "inicio" },
+        "inicio": { page: "inicio" },
+        "conta": { page: "conta" },
+        "painel-conta": { page: "conta" },
+        "login": { page: "conta", authTab: "login" },
+        "cadastro": { page: "conta", authTab: "register" },
+        "ranking": { page: "ranking" },
+        "tutorial": { page: "tutorial" },
+        "como-jogar": { page: "tutorial" },
+        "download": { page: "download" }
+      };
+
+      function resolveRouteFromHash() {
+        const raw = (window.location.hash || "").replace(/^#/, "").trim().toLowerCase();
+        return HASH_ALIASES[raw] || { page: "inicio" };
+      }
+
+      function applyRoute(route, opts) {
+        const targetPage = route.page || "inicio";
+        currentPage = targetPage;
+
+        if (isAuthenticated && (window.location.hash === "#login" || window.location.hash === "#cadastro")) {
+          history.replaceState(null, "", "#conta");
+        }
+
+        if (targetPage === "conta" && !isAuthenticated && route.authTab) {
+          setAuthTab(route.authTab);
+        }
+
+        document.querySelectorAll("[data-page]").forEach((sec) => {
+          sec.classList.toggle("hidden", sec.dataset.page !== targetPage);
+        });
+
+        // Update active state on desktop & mobile nav
+        document.querySelectorAll(".nav-links a[data-nav], .mobile-nav a[data-nav]").forEach((link) => {
+          const isMatch = link.dataset.nav === targetPage;
+          if (targetPage === "conta" && !isAuthenticated && link.dataset.authMode) {
+            const activeAuthTab = panelLogin.classList.contains("hidden") ? "register" : "login";
+            link.classList.toggle("active", link.dataset.authMode === activeAuthTab);
+          } else {
+            link.classList.toggle("active", isMatch);
+          }
+        });
+
+        document.title = PAGE_TITLES[targetPage] || PAGE_TITLES.inicio;
+
+        if (targetPage === "ranking" && !rankingLoadedOnce) {
+          rankingLoadedOnce = true;
+          loadRanking(true);
+        }
+
+        if (!opts || opts.scroll !== false) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }
+
+      function navigateTo(hash) {
+        const clean = hash.startsWith("#") ? hash : "#" + hash;
+        if (window.location.hash === clean) {
+          applyRoute(resolveRouteFromHash());
+        } else {
+          window.location.hash = clean;
+        }
+      }
+
+      window.addEventListener("hashchange", () => {
+        applyRoute(resolveRouteFromHash());
+      });
+
+      document.addEventListener("click", (e) => {
+        const link = e.target.closest("a[data-nav]");
+        if (!link) return;
+        const href = link.getAttribute("href");
+        if (!href || !href.startsWith("#")) return;
+        e.preventDefault();
+        const authMode = link.dataset.authMode;
+        if (authMode && !isAuthenticated) {
+          setAuthTab(authMode);
+        }
+        navigateTo(href);
+      });
+
+      // ==================== SERVER STATUS & ROOMS ====================
+      function renderRooms(data) {
+        const servers = Array.isArray(data.servers) ? data.servers : [];
+        if (servers.length === 0) {
+          const online = !!data.online;
+          roomsList.innerHTML =
+            '<div class="room-item">' +
+              '<div class="room-top">' +
+                '<div class="room-name-wrap">' +
+                  '<span class="room-dot' + (online ? "" : " offline") + '"></span>' +
+                  '<span class="room-name">Debian</span>' +
+                '</div>' +
+                '<span class="room-count">' + (online ? "Online" : "Offline") + '</span>' +
+              '</div>' +
+              '<div class="room-bar"><div class="room-bar-fill" style="width: 0%;"></div></div>' +
+              '<div class="room-meta"><span>Season 6 Episode 3</span><span>' + (online ? "Conectável" : "Em manutenção") + '</span></div>' +
+            '</div>';
+          return;
+        }
+
+        roomsList.innerHTML = servers.map((srv) => {
+          const online = !!srv.online;
+          const players = Math.max(0, Number(srv.players || 0));
+          const maxP = Math.max(1, Number(srv.maxPlayers || 1000));
+          const pct = Math.min(100, Math.round((players / maxP) * 100));
+          const barWidth = online ? (players > 0 ? Math.max(3, pct) : 0) : 0;
+          const loadLabel = !online
+            ? "Offline"
+            : pct >= 85
+              ? "Lotada (" + pct + "%)"
+              : pct >= 45
+                ? "Movimentada (" + pct + "%)"
+                : "Tranquila (" + pct + "%)";
+
+          return (
+            '<div class="room-item">' +
+              '<div class="room-top">' +
+                '<div class="room-name-wrap">' +
+                  '<span class="room-dot' + (online ? "" : " offline") + '"></span>' +
+                  '<span class="room-name">' + escapeHtml(srv.name || "Debian") + '</span>' +
+                  '<span class="badge ' + (online ? "badge-green" : "badge-red") + '">' + (online ? "Online" : "Offline") + '</span>' +
+                '</div>' +
+                '<span class="room-count">' + formatNum(players) + " / " + formatNum(maxP) + '</span>' +
+              '</div>' +
+              '<div class="room-bar">' +
+                '<div class="room-bar-fill" style="width: ' + barWidth + '%;"></div>' +
+              '</div>' +
+              '<div class="room-meta">' +
+                '<span>Season 6 • PvP Ativo</span>' +
+                '<span>' + escapeHtml(loadLabel) + '</span>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
       async function checkServerStatus() {
         try {
           const res = await fetch(API_BASE + "/status", { method: "GET", cache: "no-store" });
@@ -1970,6 +3102,7 @@
           const data = await res.json();
           statusPill.classList.remove("online", "offline");
           const hasPlayerCount = typeof data.onlinePlayers === "number" && Number.isFinite(data.onlinePlayers);
+
           if (data.online) {
             statusPill.classList.add("online");
             if (hasPlayerCount) {
@@ -1989,7 +3122,7 @@
                   const srvCap = srv.maxPlayers > 0
                     ? formatNum(srv.players) + "/" + formatNum(srv.maxPlayers)
                     : formatNum(srv.players);
-                  tipLines.push((srv.name || "Sala") + ": " + srvState + " (" + srvCap + ")");
+                  tipLines.push((srv.name || "Debian") + ": " + srvState + " (" + srvCap + ")");
                 }
               }
               statusPill.title = tipLines.join("\n");
@@ -2012,6 +3145,8 @@
             playersBadge.classList.add("hidden");
             statusPill.title = "Servidor em manutenção";
           }
+
+          renderRooms(data);
         } catch (_) {
           statusPill.classList.remove("online");
           statusPill.classList.add("offline");
@@ -2019,13 +3154,172 @@
           playersBadge.textContent = "";
           playersBadge.classList.add("hidden");
           statusPill.title = "Não foi possível consultar o status do servidor";
+          renderRooms({ online: false, servers: [] });
         }
       }
 
       checkServerStatus();
       setInterval(checkServerStatus, 30000);
 
-      // Auth tabs
+      // ==================== LIVE EVENTS SCHEDULE ====================
+      const eventsListEl = document.getElementById("eventsList");
+      const eventsFiltersEl = document.getElementById("eventsFilters");
+      const eventsFeedbackEl = document.getElementById("eventsFeedback");
+      const refreshEventsBtn = document.getElementById("refreshEventsBtn");
+
+      let cachedEvents = [];
+      let eventsCategory = "all";
+      let serverClockOffsetMs = 0;
+      let eventsRefetchPending = false;
+
+      function getCategoryBadgeClass(cat) {
+        if (cat === "minigame") return "badge-blue";
+        if (cat === "invasion") return "badge-red";
+        return "badge-purple";
+      }
+
+      function renderEventsList() {
+        const filtered = cachedEvents.filter((ev) => {
+          if (eventsCategory === "all") return true;
+          return ev.category === eventsCategory;
+        });
+
+        if (filtered.length === 0) {
+          eventsListEl.innerHTML = '<div class="ranking-empty">Nenhum evento agendado nesta categoria no momento.</div>';
+          return;
+        }
+
+        const nowMs = Date.now() + serverClockOffsetMs;
+        eventsListEl.innerHTML = filtered.map((ev, idx) => {
+          const targetMs = ev.nextStartUtc ? Date.parse(ev.nextStartUtc) : NaN;
+          let diffMs = Number.isFinite(targetMs) ? (targetMs - nowMs) : NaN;
+          let rowClass = "";
+          let countdownText = "Sem horário";
+          let hourText = ev.serverName || "Debian";
+
+          if (Number.isFinite(diffMs)) {
+            if (diffMs <= 0) {
+              rowClass = "live";
+              countdownText = "Iniciando!";
+            } else if (diffMs <= 15 * 60 * 1000) {
+              rowClass = "soon";
+              countdownText = formatCountdown(diffMs);
+            } else {
+              countdownText = formatCountdown(diffMs);
+            }
+            hourText = "Às " + formatLocalTime(ev.nextStartUtc) + " • " + (ev.serverName || "Debian");
+          }
+
+          return (
+            '<div class="event-row ' + rowClass + '" data-event-idx="' + idx + '" data-target-ms="' + (Number.isFinite(targetMs) ? targetMs : "") + '">' +
+              '<div>' +
+                '<div class="event-title-line">' +
+                  '<span class="event-name">' + escapeHtml(ev.name) + '</span>' +
+                  '<span class="badge ' + getCategoryBadgeClass(ev.category) + '">' + escapeHtml(ev.categoryLabel || "Evento") + '</span>' +
+                '</div>' +
+                '<div class="event-desc">' + escapeHtml(ev.description || "") + '</div>' +
+                '<div class="event-loc">Local: ' + escapeHtml(ev.location || "Servidor") + '</div>' +
+              '</div>' +
+              '<div class="event-time-col">' +
+                '<span class="event-countdown" data-countdown>' + escapeHtml(countdownText) + '</span>' +
+                '<span class="event-hour">' + escapeHtml(hourText) + '</span>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function tickEventCountdowns() {
+        if (!cachedEvents.length) return;
+        const nowMs = Date.now() + serverClockOffsetMs;
+        let needsRefresh = false;
+
+        eventsListEl.querySelectorAll(".event-row[data-target-ms]").forEach((row) => {
+          const rawTarget = row.getAttribute("data-target-ms");
+          if (!rawTarget) return;
+          const targetMs = Number(rawTarget);
+          if (!Number.isFinite(targetMs)) return;
+
+          const diffMs = targetMs - nowMs;
+          const cdEl = row.querySelector("[data-countdown]");
+          if (!cdEl) return;
+
+          row.classList.remove("live", "soon");
+          if (diffMs <= 0) {
+            row.classList.add("live");
+            cdEl.textContent = "Iniciando!";
+            if (diffMs < -20000) {
+              needsRefresh = true;
+            }
+          } else {
+            if (diffMs <= 15 * 60 * 1000) {
+              row.classList.add("soon");
+            }
+            cdEl.textContent = formatCountdown(diffMs);
+          }
+        });
+
+        if (needsRefresh && !eventsRefetchPending) {
+          eventsRefetchPending = true;
+          loadEvents(false).finally(() => {
+            eventsRefetchPending = false;
+          });
+        }
+      }
+
+      async function loadEvents(showSpinner) {
+        showBoxFeedback(eventsFeedbackEl, "", "");
+        if (showSpinner) {
+          eventsListEl.innerHTML = '<div class="ranking-empty">Carregando agenda de eventos...</div>';
+        }
+        refreshEventsBtn.disabled = true;
+
+        try {
+          const res = await fetch(API_BASE + "/events", {
+            method: "GET",
+            headers: { "Accept": "application/json" },
+            cache: "no-store"
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            throw new Error(data.message || "Não foi possível consultar os eventos agora.");
+          }
+          if (data.serverTimeUtc) {
+            const srvNow = Date.parse(data.serverTimeUtc);
+            if (Number.isFinite(srvNow)) {
+              serverClockOffsetMs = srvNow - Date.now();
+            }
+          }
+          cachedEvents = Array.isArray(data.events) ? data.events : [];
+          renderEventsList();
+        } catch (err) {
+          if (!cachedEvents.length) {
+            eventsListEl.innerHTML = '<div class="ranking-empty">Agenda de eventos indisponível no momento.</div>';
+          }
+          showBoxFeedback(eventsFeedbackEl, "error", (err && err.message) || "Erro ao carregar agenda de eventos.");
+        } finally {
+          refreshEventsBtn.disabled = false;
+        }
+      }
+
+      eventsFiltersEl.querySelectorAll("[data-event-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const next = btn.dataset.eventCat || "all";
+          if (next === eventsCategory) return;
+          eventsCategory = next;
+          eventsFiltersEl.querySelectorAll("[data-event-cat]").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+          renderEventsList();
+        });
+      });
+
+      refreshEventsBtn.addEventListener("click", () => loadEvents(false));
+      loadEvents(true);
+      setInterval(tickEventCountdowns, 1000);
+      setInterval(() => loadEvents(false), 60000);
+
+      // ==================== AUTH TABS & PASSWORD TOGGLES ====================
       const tabBtnLogin = document.getElementById("tabBtnLogin");
       const tabBtnRegister = document.getElementById("tabBtnRegister");
       const panelLogin = document.getElementById("panelLogin");
@@ -2041,15 +3335,20 @@
         panelRegister.classList.toggle("hidden", isLogin);
       }
 
-      tabBtnLogin.addEventListener("click", () => setAuthTab("login"));
-      tabBtnRegister.addEventListener("click", () => setAuthTab("register"));
+      tabBtnLogin.addEventListener("click", () => {
+        setAuthTab("login");
+        if (currentPage === "conta" && !isAuthenticated) {
+          applyRoute({ page: "conta", authTab: "login" }, { scroll: false });
+        }
+      });
 
-      document.getElementById("navLoginLink").addEventListener("click", () => setAuthTab("login"));
-      document.getElementById("navRegisterLink").addEventListener("click", () => setAuthTab("register"));
-      document.getElementById("heroLoginBtn").addEventListener("click", () => setAuthTab("login"));
-      document.getElementById("heroRegisterBtn").addEventListener("click", () => setAuthTab("register"));
+      tabBtnRegister.addEventListener("click", () => {
+        setAuthTab("register");
+        if (currentPage === "conta" && !isAuthenticated) {
+          applyRoute({ page: "conta", authTab: "register" }, { scroll: false });
+        }
+      });
 
-      // Show/Hide password toggles
       document.querySelectorAll(".toggle-pw").forEach((btn) => {
         btn.addEventListener("click", () => {
           const target = document.getElementById(btn.dataset.target);
@@ -2060,10 +3359,7 @@
         });
       });
 
-      // Dashboard rendering
-      const dashboardSection = document.getElementById("painel-conta");
-      const topbarUserChip = document.getElementById("topbarUserChip");
-      const topbarUserName = document.getElementById("topbarUserName");
+      // ==================== ACCOUNT DASHBOARD ====================
       const dashLoginName = document.getElementById("dashLoginName");
       const dashAccountState = document.getElementById("dashAccountState");
       const dashSubtitle = document.getElementById("dashSubtitle");
@@ -2080,21 +3376,10 @@
       const changePwSubmitBtn = document.getElementById("changePwSubmitBtn");
       const cancelChangePwBtn = document.getElementById("cancelChangePwBtn");
 
-      function showBoxFeedback(el, type, msg) {
-        if (!msg) {
-          el.className = "feedback";
-          el.textContent = "";
-          return;
-        }
-        el.className = "feedback show " + type;
-        el.textContent = msg;
-      }
-
       function renderDashboard(account, characters) {
-        dashLoginName.textContent = account.loginName || "Minha Conta";
-        topbarUserName.textContent = account.loginName || "Minha Conta";
-        topbarUserChip.classList.remove("hidden");
-        dashboardSection.classList.remove("hidden");
+        const loginLabel = account.loginName || "Minha Conta";
+        dashLoginName.textContent = loginLabel;
+        updateAuthVisibility(true, loginLabel);
 
         const st = Number(account.state || 0);
         dashAccountState.textContent = account.stateLabel || "Normal";
@@ -2117,7 +3402,7 @@
         accountMetrics.innerHTML = metrics.map((m) => (
           '<div class="metric-box">' +
             '<span class="label">' + escapeHtml(m.label) + '</span>' +
-            '<span class="value' + (m.gold ? ' gold' : '') + '">' + escapeHtml(m.value) + '</span>' +
+            '<span class="value' + (m.gold ? " gold" : "") + '">' + escapeHtml(m.value) + '</span>' +
           '</div>'
         )).join("");
 
@@ -2126,7 +3411,7 @@
 
         if (list.length === 0) {
           charactersGrid.innerHTML =
-            '<div class="empty-chars">Nenhum personagem criado ainda nesta conta. Abra o launcher do MU LINUX, entre no servidor e crie seu primeiro herói!</div>';
+            '<div class="empty-chars">Nenhum personagem criado ainda nesta conta. Abra o launcher do MU LINUX, entre na sala Debian e crie seu primeiro herói!</div>';
           return;
         }
 
@@ -2202,7 +3487,7 @@
                 '<div class="char-info-item"><span>Experiência</span><strong>' + escapeHtml(formatNum(ch.experience)) + '</strong></div>' +
                 '<div class="char-info-item"><span>Itens na Mochila</span><strong>' + escapeHtml(formatNum(ch.inventoryItemCount)) + '</strong></div>' +
               '</div>' +
-              '<div class="stats-grid' + (ch.showLeadership ? ' has-cmd' : '') + '">' +
+              '<div class="stats-grid' + (ch.showLeadership ? " has-cmd" : "") + '">' +
                 statItems.map((s) => (
                   '<div class="stat-pill"><span>' + s.k + '</span><strong>' + escapeHtml(formatNum(s.v)) + '</strong></div>'
                 )).join("") +
@@ -2211,6 +3496,8 @@
             '</div>'
           );
         }).join("");
+
+        applyRoute({ page: currentPage }, { scroll: false });
       }
 
       function closeChangePwBox() {
@@ -2221,16 +3508,19 @@
 
       function clearSession() {
         try { localStorage.removeItem(TOKEN_KEY); } catch (_) {}
-        dashboardSection.classList.add("hidden");
-        topbarUserChip.classList.add("hidden");
+        updateAuthVisibility(false, "");
         closeChangePwBox();
         showBoxFeedback(dashFeedback, "", "");
+        applyRoute({ page: currentPage }, { scroll: false });
       }
 
       async function loadCurrentSession(silent) {
         let token = null;
         try { token = localStorage.getItem(TOKEN_KEY); } catch (_) {}
-        if (!token) return;
+        if (!token) {
+          updateAuthVisibility(false, "");
+          return;
+        }
 
         if (!silent) {
           refreshAccountBtn.disabled = true;
@@ -2268,6 +3558,7 @@
       logoutBtn.addEventListener("click", () => {
         clearSession();
         setAuthTab("login");
+        navigateTo("#login");
       });
 
       toggleChangePwBtn.addEventListener("click", () => {
@@ -2282,6 +3573,11 @@
       });
 
       cancelChangePwBtn.addEventListener("click", closeChangePwBox);
+
+      const LOGIN_RE = /^[\x21-\x7E]{3,10}$/;
+      const PASS_RE = /^[\x20-\x7E]{3,20}$/;
+      const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+      const CODE_RE = /^\d{7}$/;
 
       changePasswordForm.addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -2385,7 +3681,7 @@
             try { localStorage.setItem(TOKEN_KEY, data.token); } catch (_) {}
             loginForm.reset();
             renderDashboard(data.account, data.characters);
-            dashboardSection.scrollIntoView({ behavior: "smooth", block: "start" });
+            navigateTo("#conta");
           } else {
             showBoxFeedback(loginFeedback, "error", data.message || data.detail || "Login ou senha incorretos.");
           }
@@ -2401,11 +3697,6 @@
       const form = document.getElementById("registerForm");
       const submitBtn = document.getElementById("submitBtn");
       const feedback = document.getElementById("formFeedback");
-
-      const LOGIN_RE = /^[\x21-\x7E]{3,10}$/;
-      const PASS_RE = /^[\x20-\x7E]{3,20}$/;
-      const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-      const CODE_RE = /^\d{7}$/;
 
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -2465,7 +3756,7 @@
         }
       });
 
-      // Public character & guild rankings
+      // ==================== RANKING ====================
       const rankingTabChars = document.getElementById("rankingTabChars");
       const rankingTabGuilds = document.getElementById("rankingTabGuilds");
       const rankingCharControls = document.getElementById("rankingCharControls");
@@ -2624,18 +3915,11 @@
         try {
           let url = "";
           if (isGuilds) {
-            const qs = new URLSearchParams({
-              sort: rankingGuildSort,
-              limit: "50"
-            });
+            const qs = new URLSearchParams({ sort: rankingGuildSort, limit: "50" });
             if (rankingGuildQuery) qs.set("q", rankingGuildQuery);
             url = API_BASE + "/ranking/guilds?" + qs.toString();
           } else {
-            const qs = new URLSearchParams({
-              classGroup: rankingClass,
-              sort: rankingSort,
-              limit: "50"
-            });
+            const qs = new URLSearchParams({ classGroup: rankingClass, sort: rankingSort, limit: "50" });
             if (rankingCharQuery) qs.set("q", rankingCharQuery);
             url = API_BASE + "/ranking?" + qs.toString();
           }
@@ -2787,9 +4071,15 @@
 
       refreshRankingBtn.addEventListener("click", () => loadRanking(false));
 
-      // Auto-restore session if user already logged in on this browser/phone
+      // ==================== INIT ====================
+      // Evita flash dos botões Entrar/Criar Conta se já houver sessão salva
+      try {
+        if (localStorage.getItem(TOKEN_KEY)) {
+          updateAuthVisibility(true, "Conta");
+        }
+      } catch (_) {}
+      applyRoute(resolveRouteFromHash(), { scroll: false });
       loadCurrentSession(true);
-      loadRanking(true);
     })();
   </script>
 </body>

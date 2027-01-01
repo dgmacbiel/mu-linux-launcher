@@ -38,6 +38,13 @@ public sealed class LauncherSettings
     [JsonPropertyName("manifestUrl")]
     public string ManifestUrl { get; set; } = "";
 
+    [JsonPropertyName("statusApiUrl")]
+    public string StatusApiUrl { get; set; } = string.Concat(
+        "https://",
+        "g-eduardo.",
+        "tail2167aa.",
+        "ts.net/mu-api/status");
+
     public string ResolveManifestUrl()
     {
         if (!string.IsNullOrWhiteSpace(ManifestUrl))
@@ -88,6 +95,9 @@ public sealed class RemoteManifest
 
     [JsonPropertyName("remoteGamePort")]
     public int? RemoteGamePort { get; set; }
+
+    [JsonPropertyName("statusApiUrl")]
+    public string? StatusApiUrl { get; set; }
 
     [JsonPropertyName("windowsDownloadUrl")]
     public string? WindowsDownloadUrl { get; set; }
@@ -141,7 +151,46 @@ public sealed record ServerProbeResult(
     bool GameOnline,
     int PingMs,
     string ResolvedAddress,
-    string Detail);
+    string Detail,
+    int? OnlinePlayers = null,
+    int? MaxPlayers = null,
+    string? RoomName = null);
+
+public sealed class RemoteRoomStatus
+{
+    [JsonPropertyName("id")]
+    public int Id { get; set; }
+
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+
+    [JsonPropertyName("online")]
+    public bool Online { get; set; }
+
+    [JsonPropertyName("players")]
+    public int Players { get; set; }
+
+    [JsonPropertyName("maxPlayers")]
+    public int MaxPlayers { get; set; }
+}
+
+public sealed class RemoteStatusApiResponse
+{
+    [JsonPropertyName("ok")]
+    public bool Ok { get; set; }
+
+    [JsonPropertyName("online")]
+    public bool Online { get; set; }
+
+    [JsonPropertyName("onlinePlayers")]
+    public int? OnlinePlayers { get; set; }
+
+    [JsonPropertyName("maxPlayers")]
+    public int? MaxPlayers { get; set; }
+
+    [JsonPropertyName("servers")]
+    public List<RemoteRoomStatus>? Servers { get; set; }
+}
 
 public sealed record VerificationProgress(int Percent, string Message);
 

@@ -38,6 +38,8 @@ public partial class MainWindow : Window
     private bool _isGameRunning = false;
     private Process? _gameProcess;
     private CancellationTokenSource? _installCts;
+    private DispatcherTimer? _statusTimer;
+    private bool _isProbingServer = false;
 
     public MainWindow()
     {
@@ -131,6 +133,13 @@ public partial class MainWindow : Window
         await CheckUpdatesAsync();
         var probeTask = ProbeServerAsync();
 
+        _statusTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromSeconds(30)
+        };
+        _statusTimer.Tick += async (_, _) => await ProbeServerAsync(silent: true);
+        _statusTimer.Start();
+
         if (string.IsNullOrEmpty(_clientDir) || !MuConfigService.IsValidClientDirectory(_clientDir))
         {
             await InstallClientAsync();
@@ -141,6 +150,12 @@ public partial class MainWindow : Window
 
     private void OnWindowClosing(object? sender, WindowClosingEventArgs e)
     {
+        if (_statusTimer != null)
+        {
+            _statusTimer.Stop();
+            _statusTimer = null;
+        }
+
         try
         {
             _installCts?.Cancel();
@@ -254,28 +269,68 @@ public partial class MainWindow : Window
         }
     }
 
-    private async Task ProbeServerAsync()
+    private async Task ProbeServerAsync(bool silent = false)
     {
-        StatusDot.Fill = SolidColorBrush.Parse("#D4A64A");
-        StatusText.Text = "Verificando servidor...";
-
-        var result = await Task.Run(() =>
-            ServerProbeService.ProbeAsync(_settings.RemoteHost, _settings.RemoteConnectPort, _settings.RemoteGamePort));
-
-        if (result.ConnectOnline && result.GameOnline)
+        if (_isProbingServer)
         {
-            StatusDot.Fill = SolidColorBrush.Parse("#38D97B");
-            StatusText.Text = $"ONLINE  •  Mu Linux  •  Ping: {result.PingMs}ms";
+            return;
         }
-        else if (result.ConnectOnline || result.GameOnline)
+
+        _isProbingServer = true;
+        try
         {
-            StatusDot.Fill = SolidColorBrush.Parse("#E5A93B");
-            StatusText.Text = $"PARCIAL  •  {result.Detail}";
+            if (!silent)
+            {
+                StatusDot.Fill = SolidColorBrush.Parse("#D4A64A");
+                StatusText.Text = "Verificando servidor...";
+                PlayersDivider.IsVisible = false;
+                PlayersCountText.IsVisible = false;
+            }
+
+            var result = await Task.Run(() =>
+                ServerProbeService.ProbeAsync(
+                    _settings.RemoteHost,
+                    _settings.RemoteConnectPort,
+                    _settings.RemoteGamePort,
+                    _settings.StatusApiUrl));
+
+            var roomName = string.IsNullOrWhiteSpace(result.RoomName) ? "Debian" : result.RoomName;
+
+            if (result.ConnectOnline && result.GameOnline)
+            {
+                StatusDot.Fill = SolidColorBrush.Parse("#38D97B");
+                StatusText.Text = $"ONLINE  •  {roomName}  •  Ping: {result.PingMs}ms";
+                if (result.OnlinePlayers.HasValue)
+                {
+                    var count = Math.Max(0, result.OnlinePlayers.Value);
+                    PlayersCountText.Text = count == 1 ? "1 jogador" : $"{count} jogadores";
+                    PlayersDivider.IsVisible = true;
+                    PlayersCountText.IsVisible = true;
+                }
+                else
+                {
+                    PlayersDivider.IsVisible = false;
+                    PlayersCountText.IsVisible = false;
+                }
+            }
+            else if (result.ConnectOnline || result.GameOnline)
+            {
+                StatusDot.Fill = SolidColorBrush.Parse("#E5A93B");
+                StatusText.Text = $"PARCIAL  •  {roomName}  •  {result.Detail}";
+                PlayersDivider.IsVisible = false;
+                PlayersCountText.IsVisible = false;
+            }
+            else
+            {
+                StatusDot.Fill = SolidColorBrush.Parse("#E05858");
+                StatusText.Text = $"OFFLINE  •  {result.Detail}";
+                PlayersDivider.IsVisible = false;
+                PlayersCountText.IsVisible = false;
+            }
         }
-        else
+        finally
         {
-            StatusDot.Fill = SolidColorBrush.Parse("#E05858");
-            StatusText.Text = $"OFFLINE  •  {result.Detail}";
+            _isProbingServer = false;
         }
     }
 
@@ -317,6 +372,12 @@ public partial class MainWindow : Window
             if (manifest.RemoteGamePort is > 0 and <= 65535 && manifest.RemoteGamePort != _settings.RemoteGamePort)
             {
                 _settings.RemoteGamePort = manifest.RemoteGamePort.Value;
+                endpointChanged = true;
+            }
+
+            if (!string.IsNullOrWhiteSpace(manifest.StatusApiUrl) && manifest.StatusApiUrl.Trim() != _settings.StatusApiUrl)
+            {
+                _settings.StatusApiUrl = manifest.StatusApiUrl.Trim();
                 endpointChanged = true;
             }
 
