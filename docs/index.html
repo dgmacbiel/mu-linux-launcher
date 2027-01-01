@@ -1133,6 +1133,141 @@
       font-size: 0.92rem;
     }
 
+    .ranking-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .ranking-tabs {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 10px;
+      background: rgba(9, 13, 22, 0.85);
+      border: 1px solid rgba(217, 167, 74, 0.24);
+      gap: 4px;
+    }
+
+    .ranking-tab {
+      padding: 7px 15px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ranking-tab:hover {
+      color: var(--text-main);
+    }
+
+    .ranking-tab.active {
+      background: linear-gradient(180deg, rgba(217, 167, 74, 0.26) 0%, rgba(168, 118, 34, 0.24) 100%);
+      border-color: rgba(232, 190, 106, 0.58);
+      color: var(--gold-pale);
+    }
+
+    .ranking-search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex: 1 1 240px;
+      max-width: 320px;
+    }
+
+    .ranking-search-input {
+      width: 100%;
+      padding: 8px 34px 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(217, 167, 74, 0.24);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.86rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .ranking-search-input::placeholder {
+      color: var(--text-dim);
+    }
+
+    .ranking-search-input:focus {
+      border-color: var(--gold-light);
+      box-shadow: 0 0 0 3px rgba(217, 167, 74, 0.14);
+    }
+
+    .ranking-search-clear {
+      position: absolute;
+      right: 7px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ranking-search-clear:hover {
+      background: rgba(255, 255, 255, 0.16);
+      color: var(--text-main);
+    }
+
+    .rank-guild-link {
+      border: 0;
+      background: transparent;
+      color: var(--gold-light);
+      font: inherit;
+      font-size: 0.86rem;
+      cursor: pointer;
+      padding: 0;
+      text-align: left;
+    }
+
+    .rank-guild-link:hover {
+      color: var(--gold-pale);
+      text-decoration: underline;
+    }
+
+    .guild-name-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .guild-emblem {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      border: 1px solid rgba(217, 167, 74, 0.35);
+      background: #080c14;
+      flex-shrink: 0;
+      image-rendering: pixelated;
+    }
+
+    .guild-alliance-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--gold-pale);
+      background: rgba(217, 167, 74, 0.16);
+      border: 1px solid rgba(217, 167, 74, 0.32);
+    }
+
     /* Steps Section */
     .steps-section {
       padding: 6px 0 46px;
@@ -1625,8 +1760,8 @@
       <article class="card">
         <div class="ranking-header">
           <div>
-            <h2>Ranking de Personagens</h2>
-            <p>Top jogadores do MU LINUX em tempo real (contas de GM ocultas).</p>
+            <h2>Ranking do Servidor</h2>
+            <p>Top personagens e guildas do MU LINUX em tempo real (contas de GM ocultas).</p>
           </div>
           <div class="ranking-meta">
             <span id="rankingUpdatedText" class="ranking-updated">Carregando ranking...</span>
@@ -1634,7 +1769,31 @@
           </div>
         </div>
 
-        <div class="ranking-controls">
+        <div class="ranking-toolbar">
+          <div class="ranking-tabs" role="tablist" aria-label="Tipo de ranking">
+            <button id="rankingTabChars" type="button" class="ranking-tab active" role="tab" aria-selected="true" data-ranking-tab="characters">
+              Personagens
+            </button>
+            <button id="rankingTabGuilds" type="button" class="ranking-tab" role="tab" aria-selected="false" data-ranking-tab="guilds">
+              Guildas
+            </button>
+          </div>
+
+          <div class="ranking-search-wrap">
+            <input
+              id="rankingSearchInput"
+              type="search"
+              class="ranking-search-input"
+              maxlength="24"
+              autocomplete="off"
+              placeholder="Buscar personagem..."
+              aria-label="Buscar no ranking"
+            />
+            <button id="rankingSearchClear" type="button" class="ranking-search-clear hidden" aria-label="Limpar busca">×</button>
+          </div>
+        </div>
+
+        <div id="rankingCharControls" class="ranking-controls">
           <div id="rankingClassFilters" class="ranking-pills" role="group" aria-label="Filtrar por classe">
             <button type="button" class="rank-pill active" data-class="all">Todas</button>
             <button type="button" class="rank-pill" data-class="dw">DW</button>
@@ -1646,15 +1805,27 @@
             <button type="button" class="rank-pill" data-class="rf">RF</button>
           </div>
 
-          <div id="rankingSortGroup" class="ranking-sort-group" role="group" aria-label="Ordenar ranking">
+          <div id="rankingSortGroup" class="ranking-sort-group" role="group" aria-label="Ordenar ranking de personagens">
             <button type="button" class="rank-pill active" data-sort="resets">Por Resets</button>
             <button type="button" class="rank-pill" data-sort="level">Por Nível</button>
           </div>
         </div>
 
+        <div id="rankingGuildControls" class="ranking-controls hidden">
+          <div style="font-size: 0.84rem; color: var(--text-muted);">
+            Guildas ativas com jogadores normais (inclui brasão, mestre, pontos e soma de resets).
+          </div>
+
+          <div id="rankingGuildSortGroup" class="ranking-sort-group" role="group" aria-label="Ordenar ranking de guildas">
+            <button type="button" class="rank-pill active" data-guild-sort="score">Por Pontos</button>
+            <button type="button" class="rank-pill" data-guild-sort="resets">Por Resets</button>
+            <button type="button" class="rank-pill" data-guild-sort="members">Por Membros</button>
+          </div>
+        </div>
+
         <div id="rankingFeedback" class="feedback" role="status" style="margin-bottom: 14px;"></div>
 
-        <div class="ranking-table-wrap">
+        <div id="rankingCharTableWrap" class="ranking-table-wrap">
           <table class="ranking-table">
             <thead>
               <tr>
@@ -1670,6 +1841,27 @@
             <tbody id="rankingTableBody">
               <tr>
                 <td colspan="7" class="ranking-empty">Carregando ranking...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="rankingGuildTableWrap" class="ranking-table-wrap hidden">
+          <table class="ranking-table">
+            <thead>
+              <tr>
+                <th style="width: 64px;">#</th>
+                <th>Guilda</th>
+                <th>Guild Master</th>
+                <th class="num">Pontos</th>
+                <th class="num">Resets</th>
+                <th class="num">Membros</th>
+                <th class="num">Nível Médio</th>
+              </tr>
+            </thead>
+            <tbody id="rankingGuildTableBody">
+              <tr>
+                <td colspan="7" class="ranking-empty">Carregando ranking de guildas...</td>
               </tr>
             </tbody>
           </table>
@@ -2221,26 +2413,80 @@
         }
       });
 
-      // Public character ranking
+      // Public character & guild rankings
+      const rankingTabChars = document.getElementById("rankingTabChars");
+      const rankingTabGuilds = document.getElementById("rankingTabGuilds");
+      const rankingCharControls = document.getElementById("rankingCharControls");
+      const rankingGuildControls = document.getElementById("rankingGuildControls");
+      const rankingCharTableWrap = document.getElementById("rankingCharTableWrap");
+      const rankingGuildTableWrap = document.getElementById("rankingGuildTableWrap");
       const rankingTableBody = document.getElementById("rankingTableBody");
+      const rankingGuildTableBody = document.getElementById("rankingGuildTableBody");
       const rankingUpdatedText = document.getElementById("rankingUpdatedText");
       const rankingFeedback = document.getElementById("rankingFeedback");
       const refreshRankingBtn = document.getElementById("refreshRankingBtn");
       const rankingClassFilters = document.getElementById("rankingClassFilters");
       const rankingSortGroup = document.getElementById("rankingSortGroup");
+      const rankingGuildSortGroup = document.getElementById("rankingGuildSortGroup");
+      const rankingSearchInput = document.getElementById("rankingSearchInput");
+      const rankingSearchClear = document.getElementById("rankingSearchClear");
 
+      const MU_GUILD_PALETTE = [
+        null,
+        "#000000", "#8c8a8d", "#ffffff", "#fe0000",
+        "#ff8a00", "#ffff00", "#8cff01", "#00ff00",
+        "#01ff8d", "#00ffff", "#008aff", "#0000fe",
+        "#8c00ff", "#ff00fe", "#ff008c"
+      ];
+
+      let rankingTab = "characters";
       let rankingClass = "all";
       let rankingSort = "resets";
+      let rankingGuildSort = "score";
+      let rankingCharQuery = "";
+      let rankingGuildQuery = "";
+      let rankingSearchTimer = null;
+      let rankingRequestSeq = 0;
 
-      function renderRanking(data) {
+      function renderGuildEmblemSvg(logoHex) {
+        if (!logoHex || typeof logoHex !== "string" || logoHex.length < 64) {
+          return '<span class="guild-emblem" aria-hidden="true"></span>';
+        }
+        const rects = [];
+        for (let i = 0; i < 64; i++) {
+          const nibble = parseInt(logoHex[i], 16);
+          if (!Number.isFinite(nibble) || nibble <= 0 || nibble >= MU_GUILD_PALETTE.length) continue;
+          const color = MU_GUILD_PALETTE[nibble];
+          if (!color) continue;
+          const x = i % 8;
+          const y = Math.floor(i / 8);
+          rects.push('<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + color + '"/>');
+        }
+        return (
+          '<svg class="guild-emblem" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">' +
+            rects.join("") +
+          "</svg>"
+        );
+      }
+
+      function updateSearchClearButton() {
+        rankingSearchClear.classList.toggle("hidden", !rankingSearchInput.value.trim());
+      }
+
+      function renderCharacterRanking(data) {
         const players = Array.isArray(data.players) ? data.players : [];
         const total = Number(data.totalCharacters || players.length || 0);
-        const totalLabel = total === 1 ? "1 personagem" : formatNum(total) + " personagens";
-        rankingUpdatedText.textContent = totalLabel + " • Atualizado " + formatDate(data.updatedAt);
+        const q = (data.query || "").trim();
+        const countLabel = q
+          ? (total === 1 ? "1 resultado" : formatNum(total) + " resultados")
+          : (total === 1 ? "1 personagem" : formatNum(total) + " personagens");
+        rankingUpdatedText.textContent = countLabel + " • Atualizado " + formatDate(data.updatedAt);
 
         if (players.length === 0) {
-          rankingTableBody.innerHTML =
-            '<tr><td colspan="7" class="ranking-empty">Nenhum personagem encontrado para este filtro.</td></tr>';
+          const emptyMsg = q
+            ? 'Nenhum personagem encontrado para "' + escapeHtml(q) + '".'
+            : "Nenhum personagem encontrado para este filtro.";
+          rankingTableBody.innerHTML = '<tr><td colspan="7" class="ranking-empty">' + emptyMsg + "</td></tr>";
           return;
         }
 
@@ -2248,9 +2494,11 @@
           const rankNum = Number(p.rank || 0);
           const posClass = rankNum === 1 ? "top-1" : rankNum === 2 ? "top-2" : rankNum === 3 ? "top-3" : "";
           const mlBadge = Number(p.masterLevel || 0) > 0
-            ? '<span class="rank-ml">+' + escapeHtml(p.masterLevel) + ' ML</span>'
+            ? '<span class="rank-ml">+' + escapeHtml(p.masterLevel) + " ML</span>"
             : "";
-          const guildText = p.guildName ? escapeHtml(p.guildName) : "—";
+          const guildHtml = p.guildName
+            ? '<button type="button" class="rank-guild-link" data-jump-guild="' + escapeHtml(p.guildName) + '">' + escapeHtml(p.guildName) + "</button>"
+            : "—";
 
           return (
             "<tr>" +
@@ -2259,45 +2507,145 @@
               "<td>" + escapeHtml(p.className) + "</td>" +
               '<td class="num"><span class="rank-resets">' + formatNum(p.resets) + "</span></td>" +
               '<td class="num">' + escapeHtml(p.level) + mlBadge + "</td>" +
-              '<td class="rank-guild">' + guildText + "</td>" +
+              '<td class="rank-guild">' + guildHtml + "</td>" +
               '<td class="rank-map">' + escapeHtml(p.mapName || "Lorencia") + "</td>" +
             "</tr>"
           );
         }).join("");
       }
 
+      function renderGuildRanking(data) {
+        const guilds = Array.isArray(data.guilds) ? data.guilds : [];
+        const total = Number(data.totalGuilds || guilds.length || 0);
+        const q = (data.query || "").trim();
+        const countLabel = q
+          ? (total === 1 ? "1 resultado" : formatNum(total) + " resultados")
+          : (total === 1 ? "1 guilda" : formatNum(total) + " guildas");
+        rankingUpdatedText.textContent = countLabel + " • Atualizado " + formatDate(data.updatedAt);
+
+        if (guilds.length === 0) {
+          const emptyMsg = q
+            ? 'Nenhuma guilda encontrada para "' + escapeHtml(q) + '".'
+            : "Nenhuma guilda criada ainda no servidor.";
+          rankingGuildTableBody.innerHTML = '<tr><td colspan="7" class="ranking-empty">' + emptyMsg + "</td></tr>";
+          return;
+        }
+
+        rankingGuildTableBody.innerHTML = guilds.map((g) => {
+          const rankNum = Number(g.rank || 0);
+          const posClass = rankNum === 1 ? "top-1" : rankNum === 2 ? "top-2" : rankNum === 3 ? "top-3" : "";
+          const allianceBadge = g.allianceName
+            ? '<span class="guild-alliance-tag">Aliança: ' + escapeHtml(g.allianceName) + "</span>"
+            : "";
+          const masterText = g.masterName
+            ? escapeHtml(g.masterName) + (g.masterClass ? ' <span class="rank-map">(' + escapeHtml(g.masterClass) + ")</span>" : "")
+            : "—";
+
+          return (
+            "<tr>" +
+              '<td><span class="rank-pos ' + posClass + '">#' + escapeHtml(rankNum) + "</span></td>" +
+              '<td><span class="guild-name-cell">' + renderGuildEmblemSvg(g.logoHex) + '<span class="rank-char-name">' + escapeHtml(g.name) + "</span>" + allianceBadge + "</span></td>" +
+              "<td>" + masterText + "</td>" +
+              '<td class="num"><span class="rank-resets">' + formatNum(g.score) + "</span></td>" +
+              '<td class="num">' + formatNum(g.totalResets) + "</td>" +
+              '<td class="num">' + formatNum(g.memberCount) + "</td>" +
+              '<td class="num">' + formatNum(g.avgLevel) + "</td>" +
+            "</tr>"
+          );
+        }).join("");
+      }
+
       async function loadRanking(showSpinner) {
+        const reqId = ++rankingRequestSeq;
         showBoxFeedback(rankingFeedback, "", "");
+        const isGuilds = rankingTab === "guilds";
+        const targetBody = isGuilds ? rankingGuildTableBody : rankingTableBody;
+
         if (showSpinner) {
-          rankingTableBody.innerHTML = '<tr><td colspan="7" class="ranking-empty">Carregando ranking...</td></tr>';
+          targetBody.innerHTML =
+            '<tr><td colspan="7" class="ranking-empty">' +
+            (isGuilds ? "Carregando ranking de guildas..." : "Carregando ranking...") +
+            "</td></tr>";
         }
         refreshRankingBtn.disabled = true;
 
         try {
-          const qs = new URLSearchParams({
-            classGroup: rankingClass,
-            sort: rankingSort,
-            limit: "50"
-          });
-          const res = await fetch(API_BASE + "/ranking?" + qs.toString(), {
+          let url = "";
+          if (isGuilds) {
+            const qs = new URLSearchParams({
+              sort: rankingGuildSort,
+              limit: "50"
+            });
+            if (rankingGuildQuery) qs.set("q", rankingGuildQuery);
+            url = API_BASE + "/ranking/guilds?" + qs.toString();
+          } else {
+            const qs = new URLSearchParams({
+              classGroup: rankingClass,
+              sort: rankingSort,
+              limit: "50"
+            });
+            if (rankingCharQuery) qs.set("q", rankingCharQuery);
+            url = API_BASE + "/ranking?" + qs.toString();
+          }
+
+          const res = await fetch(url, {
             method: "GET",
             headers: { "Accept": "application/json" },
             cache: "no-store"
           });
           const data = await res.json().catch(() => ({}));
+          if (reqId !== rankingRequestSeq) return;
           if (!res.ok || !data.ok) {
             throw new Error(data.message || "Não foi possível carregar o ranking agora.");
           }
-          renderRanking(data);
+          if (isGuilds) {
+            renderGuildRanking(data);
+          } else {
+            renderCharacterRanking(data);
+          }
         } catch (err) {
+          if (reqId !== rankingRequestSeq) return;
           rankingUpdatedText.textContent = "Indisponível no momento";
-          rankingTableBody.innerHTML =
+          targetBody.innerHTML =
             '<tr><td colspan="7" class="ranking-empty">Não foi possível carregar o ranking agora.</td></tr>';
           showBoxFeedback(rankingFeedback, "error", (err && err.message) || "Erro ao consultar o ranking.");
         } finally {
-          refreshRankingBtn.disabled = false;
+          if (reqId === rankingRequestSeq) {
+            refreshRankingBtn.disabled = false;
+          }
         }
       }
+
+      function setRankingTab(nextTab, opts) {
+        const isGuilds = nextTab === "guilds";
+        rankingTab = isGuilds ? "guilds" : "characters";
+
+        rankingTabChars.classList.toggle("active", !isGuilds);
+        rankingTabChars.setAttribute("aria-selected", String(!isGuilds));
+        rankingTabGuilds.classList.toggle("active", isGuilds);
+        rankingTabGuilds.setAttribute("aria-selected", String(isGuilds));
+
+        rankingCharControls.classList.toggle("hidden", isGuilds);
+        rankingGuildControls.classList.toggle("hidden", !isGuilds);
+        rankingCharTableWrap.classList.toggle("hidden", isGuilds);
+        rankingGuildTableWrap.classList.toggle("hidden", !isGuilds);
+
+        rankingSearchInput.placeholder = isGuilds ? "Buscar guilda ou mestre..." : "Buscar personagem...";
+        rankingSearchInput.value = isGuilds ? rankingGuildQuery : rankingCharQuery;
+        updateSearchClearButton();
+
+        if (!opts || opts.load !== false) {
+          loadRanking(true);
+        }
+      }
+
+      rankingTabChars.addEventListener("click", () => {
+        if (rankingTab !== "characters") setRankingTab("characters");
+      });
+
+      rankingTabGuilds.addEventListener("click", () => {
+        if (rankingTab !== "guilds") setRankingTab("guilds");
+      });
 
       rankingClassFilters.querySelectorAll("[data-class]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -2321,6 +2669,68 @@
           });
           loadRanking(true);
         });
+      });
+
+      rankingGuildSortGroup.querySelectorAll("[data-guild-sort]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const next = btn.dataset.guildSort || "score";
+          if (next === rankingGuildSort) return;
+          rankingGuildSort = next;
+          rankingGuildSortGroup.querySelectorAll("[data-guild-sort]").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+          loadRanking(true);
+        });
+      });
+
+      function applySearchInput(immediate) {
+        const val = rankingSearchInput.value.trim();
+        if (rankingTab === "guilds") {
+          rankingGuildQuery = val;
+        } else {
+          rankingCharQuery = val;
+        }
+        updateSearchClearButton();
+
+        if (rankingSearchTimer) {
+          clearTimeout(rankingSearchTimer);
+          rankingSearchTimer = null;
+        }
+        if (immediate) {
+          loadRanking(true);
+        } else {
+          rankingSearchTimer = setTimeout(() => {
+            rankingSearchTimer = null;
+            loadRanking(false);
+          }, 260);
+        }
+      }
+
+      rankingSearchInput.addEventListener("input", () => applySearchInput(false));
+      rankingSearchInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          applySearchInput(true);
+        } else if (e.key === "Escape" && rankingSearchInput.value) {
+          e.preventDefault();
+          rankingSearchInput.value = "";
+          applySearchInput(true);
+        }
+      });
+
+      rankingSearchClear.addEventListener("click", () => {
+        rankingSearchInput.value = "";
+        applySearchInput(true);
+        rankingSearchInput.focus();
+      });
+
+      rankingTableBody.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-jump-guild]");
+        if (!btn) return;
+        const gName = btn.getAttribute("data-jump-guild") || "";
+        if (!gName) return;
+        rankingGuildQuery = gName;
+        setRankingTab("guilds");
       });
 
       refreshRankingBtn.addEventListener("click", () => loadRanking(false));
