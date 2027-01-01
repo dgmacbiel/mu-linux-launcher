@@ -919,6 +919,220 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
+    /* Ranking Section */
+    .ranking-section {
+      padding: 4px 0 26px;
+    }
+
+    .ranking-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .ranking-header h2 {
+      font-size: 1.32rem;
+      color: var(--gold-pale);
+      margin-bottom: 4px;
+    }
+
+    .ranking-header p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .ranking-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .ranking-updated {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    .ranking-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .ranking-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .rank-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(217, 167, 74, 0.24);
+      background: rgba(9, 13, 22, 0.72);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .rank-pill:hover {
+      color: var(--text-main);
+      border-color: rgba(232, 190, 106, 0.45);
+    }
+
+    .rank-pill.active {
+      background: linear-gradient(180deg, rgba(217, 167, 74, 0.26) 0%, rgba(168, 118, 34, 0.24) 100%);
+      border-color: rgba(232, 190, 106, 0.65);
+      color: var(--gold-pale);
+    }
+
+    .ranking-sort-group {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(9, 13, 22, 0.85);
+      border: 1px solid rgba(217, 167, 74, 0.22);
+      gap: 3px;
+    }
+
+    .ranking-sort-group .rank-pill {
+      border-color: transparent;
+      background: transparent;
+      padding: 5px 12px;
+    }
+
+    .ranking-sort-group .rank-pill.active {
+      background: rgba(217, 167, 74, 0.24);
+      border-color: rgba(232, 190, 106, 0.52);
+    }
+
+    .ranking-table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(217, 167, 74, 0.18);
+      background: rgba(9, 13, 22, 0.72);
+    }
+
+    .ranking-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+      font-size: 0.9rem;
+    }
+
+    .ranking-table th {
+      text-align: left;
+      padding: 11px 14px;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      background: rgba(18, 25, 40, 0.9);
+      border-bottom: 1px solid rgba(217, 167, 74, 0.2);
+      white-space: nowrap;
+    }
+
+    .ranking-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      vertical-align: middle;
+    }
+
+    .ranking-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .ranking-table tbody tr:hover {
+      background: rgba(217, 167, 74, 0.05);
+    }
+
+    .ranking-table th.num,
+    .ranking-table td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rank-pos {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .rank-pos.top-1 {
+      color: #ffe8a3;
+      background: rgba(217, 167, 74, 0.28);
+      border-color: rgba(240, 199, 110, 0.72);
+    }
+
+    .rank-pos.top-2 {
+      color: #e6ecf5;
+      background: rgba(168, 182, 204, 0.22);
+      border-color: rgba(203, 213, 225, 0.55);
+    }
+
+    .rank-pos.top-3 {
+      color: #f3c6a5;
+      background: rgba(196, 122, 68, 0.24);
+      border-color: rgba(217, 146, 92, 0.55);
+    }
+
+    .rank-char-name {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .rank-resets {
+      font-weight: 700;
+      color: var(--gold-pale);
+    }
+
+    .rank-ml {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+    }
+
+    .rank-guild {
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    .rank-map {
+      color: var(--text-dim);
+      font-size: 0.84rem;
+    }
+
+    .ranking-empty {
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
     /* Steps Section */
     .steps-section {
       padding: 6px 0 46px;
@@ -1027,6 +1241,7 @@
       <nav class="nav-links" aria-label="Navegação principal">
         <a href="#conta" id="navLoginLink">Entrar</a>
         <a href="#conta" id="navRegisterLink">Criar Conta</a>
+        <a href="#ranking">Ranking</a>
         <a href="#download">Baixar Launcher</a>
         <a href="#como-jogar">Como Jogar</a>
       </nav>
@@ -1403,6 +1618,62 @@
           Todas as versões e notas de lançamento estão disponíveis em
           <a id="dlReleases" href="#" target="_blank" rel="noopener">GitHub Releases</a>.
         </p>
+      </article>
+    </section>
+
+    <section id="ranking" class="ranking-section">
+      <article class="card">
+        <div class="ranking-header">
+          <div>
+            <h2>Ranking de Personagens</h2>
+            <p>Top jogadores do MU LINUX em tempo real (contas de GM ocultas).</p>
+          </div>
+          <div class="ranking-meta">
+            <span id="rankingUpdatedText" class="ranking-updated">Carregando ranking...</span>
+            <button id="refreshRankingBtn" type="button" class="btn btn-secondary btn-sm">Atualizar</button>
+          </div>
+        </div>
+
+        <div class="ranking-controls">
+          <div id="rankingClassFilters" class="ranking-pills" role="group" aria-label="Filtrar por classe">
+            <button type="button" class="rank-pill active" data-class="all">Todas</button>
+            <button type="button" class="rank-pill" data-class="dw">DW</button>
+            <button type="button" class="rank-pill" data-class="dk">DK</button>
+            <button type="button" class="rank-pill" data-class="elf">Elf</button>
+            <button type="button" class="rank-pill" data-class="mg">MG</button>
+            <button type="button" class="rank-pill" data-class="dl">DL</button>
+            <button type="button" class="rank-pill" data-class="sum">SUM</button>
+            <button type="button" class="rank-pill" data-class="rf">RF</button>
+          </div>
+
+          <div id="rankingSortGroup" class="ranking-sort-group" role="group" aria-label="Ordenar ranking">
+            <button type="button" class="rank-pill active" data-sort="resets">Por Resets</button>
+            <button type="button" class="rank-pill" data-sort="level">Por Nível</button>
+          </div>
+        </div>
+
+        <div id="rankingFeedback" class="feedback" role="status" style="margin-bottom: 14px;"></div>
+
+        <div class="ranking-table-wrap">
+          <table class="ranking-table">
+            <thead>
+              <tr>
+                <th style="width: 64px;">#</th>
+                <th>Personagem</th>
+                <th>Classe</th>
+                <th class="num">Resets</th>
+                <th class="num">Nível</th>
+                <th>Guilda</th>
+                <th>Mapa</th>
+              </tr>
+            </thead>
+            <tbody id="rankingTableBody">
+              <tr>
+                <td colspan="7" class="ranking-empty">Carregando ranking...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </article>
     </section>
 
@@ -1950,8 +2221,113 @@
         }
       });
 
+      // Public character ranking
+      const rankingTableBody = document.getElementById("rankingTableBody");
+      const rankingUpdatedText = document.getElementById("rankingUpdatedText");
+      const rankingFeedback = document.getElementById("rankingFeedback");
+      const refreshRankingBtn = document.getElementById("refreshRankingBtn");
+      const rankingClassFilters = document.getElementById("rankingClassFilters");
+      const rankingSortGroup = document.getElementById("rankingSortGroup");
+
+      let rankingClass = "all";
+      let rankingSort = "resets";
+
+      function renderRanking(data) {
+        const players = Array.isArray(data.players) ? data.players : [];
+        const total = Number(data.totalCharacters || players.length || 0);
+        const totalLabel = total === 1 ? "1 personagem" : formatNum(total) + " personagens";
+        rankingUpdatedText.textContent = totalLabel + " • Atualizado " + formatDate(data.updatedAt);
+
+        if (players.length === 0) {
+          rankingTableBody.innerHTML =
+            '<tr><td colspan="7" class="ranking-empty">Nenhum personagem encontrado para este filtro.</td></tr>';
+          return;
+        }
+
+        rankingTableBody.innerHTML = players.map((p) => {
+          const rankNum = Number(p.rank || 0);
+          const posClass = rankNum === 1 ? "top-1" : rankNum === 2 ? "top-2" : rankNum === 3 ? "top-3" : "";
+          const mlBadge = Number(p.masterLevel || 0) > 0
+            ? '<span class="rank-ml">+' + escapeHtml(p.masterLevel) + ' ML</span>'
+            : "";
+          const guildText = p.guildName ? escapeHtml(p.guildName) : "—";
+
+          return (
+            "<tr>" +
+              '<td><span class="rank-pos ' + posClass + '">#' + escapeHtml(rankNum) + "</span></td>" +
+              '<td><span class="rank-char-name">' + escapeHtml(p.name) + "</span></td>" +
+              "<td>" + escapeHtml(p.className) + "</td>" +
+              '<td class="num"><span class="rank-resets">' + formatNum(p.resets) + "</span></td>" +
+              '<td class="num">' + escapeHtml(p.level) + mlBadge + "</td>" +
+              '<td class="rank-guild">' + guildText + "</td>" +
+              '<td class="rank-map">' + escapeHtml(p.mapName || "Lorencia") + "</td>" +
+            "</tr>"
+          );
+        }).join("");
+      }
+
+      async function loadRanking(showSpinner) {
+        showBoxFeedback(rankingFeedback, "", "");
+        if (showSpinner) {
+          rankingTableBody.innerHTML = '<tr><td colspan="7" class="ranking-empty">Carregando ranking...</td></tr>';
+        }
+        refreshRankingBtn.disabled = true;
+
+        try {
+          const qs = new URLSearchParams({
+            classGroup: rankingClass,
+            sort: rankingSort,
+            limit: "50"
+          });
+          const res = await fetch(API_BASE + "/ranking?" + qs.toString(), {
+            method: "GET",
+            headers: { "Accept": "application/json" },
+            cache: "no-store"
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            throw new Error(data.message || "Não foi possível carregar o ranking agora.");
+          }
+          renderRanking(data);
+        } catch (err) {
+          rankingUpdatedText.textContent = "Indisponível no momento";
+          rankingTableBody.innerHTML =
+            '<tr><td colspan="7" class="ranking-empty">Não foi possível carregar o ranking agora.</td></tr>';
+          showBoxFeedback(rankingFeedback, "error", (err && err.message) || "Erro ao consultar o ranking.");
+        } finally {
+          refreshRankingBtn.disabled = false;
+        }
+      }
+
+      rankingClassFilters.querySelectorAll("[data-class]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const next = btn.dataset.class || "all";
+          if (next === rankingClass) return;
+          rankingClass = next;
+          rankingClassFilters.querySelectorAll("[data-class]").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+          loadRanking(true);
+        });
+      });
+
+      rankingSortGroup.querySelectorAll("[data-sort]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const next = btn.dataset.sort || "resets";
+          if (next === rankingSort) return;
+          rankingSort = next;
+          rankingSortGroup.querySelectorAll("[data-sort]").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+          loadRanking(true);
+        });
+      });
+
+      refreshRankingBtn.addEventListener("click", () => loadRanking(false));
+
       // Auto-restore session if user already logged in on this browser/phone
       loadCurrentSession(true);
+      loadRanking(true);
     })();
   </script>
 </body>
