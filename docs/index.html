@@ -406,6 +406,39 @@
       gap: 8px;
     }
 
+    .change-pw-box {
+      margin-bottom: 20px;
+      padding: 18px 20px;
+      border-radius: var(--radius-md);
+      background: rgba(10, 15, 26, 0.92);
+      border: 1px solid rgba(217, 167, 74, 0.34);
+    }
+
+    .change-pw-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .change-pw-header h3 {
+      font-size: 1.02rem;
+      color: var(--gold-pale);
+    }
+
+    .change-pw-header span {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    .change-pw-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
     .account-metrics {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -1045,12 +1078,86 @@
             <p id="dashSubtitle" style="color: var(--text-muted); font-size: 0.88rem; margin-top: 4px;"></p>
           </div>
           <div class="dashboard-actions">
+            <button id="toggleChangePwBtn" type="button" class="btn btn-secondary btn-sm">Alterar senha</button>
             <button id="refreshAccountBtn" type="button" class="btn btn-secondary btn-sm">Atualizar dados</button>
             <button id="logoutBtn" type="button" class="btn btn-danger btn-sm">Sair</button>
           </div>
         </div>
 
         <div id="dashFeedback" class="feedback" role="status" style="margin-bottom: 16px;"></div>
+
+        <div id="changePasswordBox" class="change-pw-box hidden">
+          <div class="change-pw-header">
+            <h3>Alterar Senha da Conta</h3>
+            <span>Outras sessões abertas serão encerradas automaticamente.</span>
+          </div>
+          <form id="changePasswordForm" class="form-grid" novalidate>
+            <div class="field">
+              <label for="curPassword"><span>Senha Atual</span></label>
+              <div class="input-wrap">
+                <input
+                  id="curPassword"
+                  name="currentPassword"
+                  class="has-toggle"
+                  type="password"
+                  maxlength="20"
+                  required
+                  autocomplete="current-password"
+                  placeholder="Digite sua senha atual"
+                />
+                <button type="button" class="toggle-pw" data-target="curPassword">Mostrar</button>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label for="newPassword">
+                  <span>Nova Senha</span>
+                  <span class="opt">3 a 20 caracteres</span>
+                </label>
+                <div class="input-wrap">
+                  <input
+                    id="newPassword"
+                    name="newPassword"
+                    class="has-toggle"
+                    type="password"
+                    minlength="3"
+                    maxlength="20"
+                    required
+                    autocomplete="new-password"
+                    placeholder="Digite a nova senha"
+                  />
+                  <button type="button" class="toggle-pw" data-target="newPassword">Mostrar</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="confirmNewPassword"><span>Confirmar Nova Senha</span></label>
+                <div class="input-wrap">
+                  <input
+                    id="confirmNewPassword"
+                    name="confirmNewPassword"
+                    class="has-toggle"
+                    type="password"
+                    minlength="3"
+                    maxlength="20"
+                    required
+                    autocomplete="new-password"
+                    placeholder="Repita a nova senha"
+                  />
+                  <button type="button" class="toggle-pw" data-target="confirmNewPassword">Mostrar</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="changePwFeedback" class="feedback" role="status" aria-live="polite"></div>
+
+            <div class="change-pw-actions">
+              <button id="changePwSubmitBtn" type="submit" class="btn btn-primary btn-sm">Salvar Nova Senha</button>
+              <button id="cancelChangePwBtn" type="button" class="btn btn-secondary btn-sm">Cancelar</button>
+            </div>
+          </form>
+        </div>
 
         <div id="accountMetrics" class="account-metrics"></div>
 
@@ -1451,6 +1558,12 @@
       const charactersGrid = document.getElementById("charactersGrid");
       const refreshAccountBtn = document.getElementById("refreshAccountBtn");
       const logoutBtn = document.getElementById("logoutBtn");
+      const toggleChangePwBtn = document.getElementById("toggleChangePwBtn");
+      const changePasswordBox = document.getElementById("changePasswordBox");
+      const changePasswordForm = document.getElementById("changePasswordForm");
+      const changePwFeedback = document.getElementById("changePwFeedback");
+      const changePwSubmitBtn = document.getElementById("changePwSubmitBtn");
+      const cancelChangePwBtn = document.getElementById("cancelChangePwBtn");
 
       function showBoxFeedback(el, type, msg) {
         if (!msg) {
@@ -1585,10 +1698,17 @@
         }).join("");
       }
 
+      function closeChangePwBox() {
+        changePasswordBox.classList.add("hidden");
+        changePasswordForm.reset();
+        showBoxFeedback(changePwFeedback, "", "");
+      }
+
       function clearSession() {
         try { localStorage.removeItem(TOKEN_KEY); } catch (_) {}
         dashboardSection.classList.add("hidden");
         topbarUserChip.classList.add("hidden");
+        closeChangePwBox();
         showBoxFeedback(dashFeedback, "", "");
       }
 
@@ -1633,6 +1753,90 @@
       logoutBtn.addEventListener("click", () => {
         clearSession();
         setAuthTab("login");
+      });
+
+      toggleChangePwBtn.addEventListener("click", () => {
+        const opening = changePasswordBox.classList.contains("hidden");
+        if (opening) {
+          showBoxFeedback(changePwFeedback, "", "");
+          changePasswordBox.classList.remove("hidden");
+          document.getElementById("curPassword").focus();
+        } else {
+          closeChangePwBox();
+        }
+      });
+
+      cancelChangePwBtn.addEventListener("click", closeChangePwBox);
+
+      changePasswordForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        showBoxFeedback(changePwFeedback, "", "");
+        showBoxFeedback(dashFeedback, "", "");
+
+        let token = null;
+        try { token = localStorage.getItem(TOKEN_KEY); } catch (_) {}
+        if (!token) {
+          clearSession();
+          setAuthTab("login");
+          showBoxFeedback(loginFeedback, "error", "Sua sessão expirou. Faça login novamente.");
+          return;
+        }
+
+        const currentPassword = document.getElementById("curPassword").value;
+        const newPassword = document.getElementById("newPassword").value;
+        const confirmNewPassword = document.getElementById("confirmNewPassword").value;
+
+        if (!currentPassword) {
+          showBoxFeedback(changePwFeedback, "error", "Informe sua senha atual.");
+          return;
+        }
+        if (!PASS_RE.test(newPassword)) {
+          showBoxFeedback(changePwFeedback, "error", "A nova senha deve ter entre 3 e 20 caracteres ASCII imprimíveis.");
+          return;
+        }
+        if (newPassword !== confirmNewPassword) {
+          showBoxFeedback(changePwFeedback, "error", "A confirmação da nova senha não coincide.");
+          return;
+        }
+        if (newPassword === currentPassword) {
+          showBoxFeedback(changePwFeedback, "error", "A nova senha precisa ser diferente da senha atual.");
+          return;
+        }
+
+        changePwSubmitBtn.disabled = true;
+        changePwSubmitBtn.textContent = "Salvando...";
+
+        try {
+          const res = await fetch(API_BASE + "/change-password", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json",
+              "Authorization": "Bearer " + token
+            },
+            body: JSON.stringify({ currentPassword, newPassword })
+          });
+          const data = await res.json().catch(() => ({}));
+
+          if (res.ok && data.ok) {
+            if (data.token) {
+              try { localStorage.setItem(TOKEN_KEY, data.token); } catch (_) {}
+            }
+            closeChangePwBox();
+            showBoxFeedback(dashFeedback, "success", data.message || "Senha alterada com sucesso!");
+          } else if (res.status === 401) {
+            clearSession();
+            setAuthTab("login");
+            showBoxFeedback(loginFeedback, "error", data.message || "Sessão expirada. Faça login novamente.");
+          } else {
+            showBoxFeedback(changePwFeedback, "error", data.message || data.detail || "Não foi possível alterar a senha.");
+          }
+        } catch (_) {
+          showBoxFeedback(changePwFeedback, "error", "Sem conexão com o servidor no momento. Tente novamente em instantes.");
+        } finally {
+          changePwSubmitBtn.disabled = false;
+          changePwSubmitBtn.textContent = "Salvar Nova Senha";
+        }
       });
 
       // Login form
