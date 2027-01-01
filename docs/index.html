@@ -190,6 +190,15 @@
       box-shadow: 0 0 10px rgba(241, 102, 103, 0.8);
     }
 
+    .status-players {
+      padding-left: 8px;
+      margin-left: 2px;
+      border-left: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
     /* Hero */
     .hero {
       padding: 26px 0 20px;
@@ -1362,6 +1371,11 @@
       .status-pill {
         padding: 5px 10px;
         font-size: 0.78rem;
+        gap: 6px;
+      }
+      .status-players {
+        padding-left: 6px;
+        margin-left: 0;
       }
     }
   </style>
@@ -1387,6 +1401,7 @@
         <div id="serverStatusPill" class="status-pill" aria-live="polite">
           <span class="status-dot"></span>
           <span id="serverStatusText">Verificando...</span>
+          <span id="serverPlayersBadge" class="status-players hidden"></span>
         </div>
       </div>
     </div>
@@ -1915,6 +1930,7 @@
 
       const statusPill = document.getElementById("serverStatusPill");
       const statusText = document.getElementById("serverStatusText");
+      const playersBadge = document.getElementById("serverPlayersBadge");
 
       function escapeHtml(str) {
         return String(str ?? "")
@@ -1953,25 +1969,61 @@
           if (!res.ok) throw new Error("status_error");
           const data = await res.json();
           statusPill.classList.remove("online", "offline");
+          const hasPlayerCount = typeof data.onlinePlayers === "number" && Number.isFinite(data.onlinePlayers);
           if (data.online) {
             statusPill.classList.add("online");
-            statusText.textContent = "Servidor Online";
+            if (hasPlayerCount) {
+              const count = Math.max(0, Math.floor(data.onlinePlayers));
+              statusText.textContent = "Online";
+              playersBadge.textContent = formatNum(count) + (count === 1 ? " jogador" : " jogadores");
+              playersBadge.classList.remove("hidden");
+              const tipLines = [];
+              if (typeof data.maxPlayers === "number" && data.maxPlayers > 0) {
+                tipLines.push("MU LINUX • " + formatNum(count) + " / " + formatNum(data.maxPlayers) + " jogadores online");
+              } else {
+                tipLines.push("MU LINUX • " + formatNum(count) + (count === 1 ? " jogador online" : " jogadores online"));
+              }
+              if (Array.isArray(data.servers) && data.servers.length > 0) {
+                for (const srv of data.servers) {
+                  const srvState = srv.online ? "Online" : "Offline";
+                  const srvCap = srv.maxPlayers > 0
+                    ? formatNum(srv.players) + "/" + formatNum(srv.maxPlayers)
+                    : formatNum(srv.players);
+                  tipLines.push((srv.name || "Sala") + ": " + srvState + " (" + srvCap + ")");
+                }
+              }
+              statusPill.title = tipLines.join("\n");
+            } else {
+              statusText.textContent = "Servidor Online";
+              playersBadge.textContent = "";
+              playersBadge.classList.add("hidden");
+              statusPill.title = "MU LINUX • Servidor Online";
+            }
           } else if (data.registrationOpen) {
             statusPill.classList.add("online");
             statusText.textContent = "Cadastro Ativo";
+            playersBadge.textContent = "";
+            playersBadge.classList.add("hidden");
+            statusPill.title = "Cadastro aberto; servidor de jogo indisponível no momento";
           } else {
             statusPill.classList.add("offline");
             statusText.textContent = "Em Manutenção";
+            playersBadge.textContent = "";
+            playersBadge.classList.add("hidden");
+            statusPill.title = "Servidor em manutenção";
           }
         } catch (_) {
           statusPill.classList.remove("online");
           statusPill.classList.add("offline");
           statusText.textContent = "Servidor Offline";
+          playersBadge.textContent = "";
+          playersBadge.classList.add("hidden");
+          statusPill.title = "Não foi possível consultar o status do servidor";
         }
       }
 
       checkServerStatus();
-      setInterval(checkServerStatus, 45000);
+      setInterval(checkServerStatus, 30000);
 
       // Auth tabs
       const tabBtnLogin = document.getElementById("tabBtnLogin");
