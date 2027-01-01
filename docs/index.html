@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MU LINUX — Season 6 Episode 3 | Cadastro &amp; Download</title>
-  <meta name="description" content="Servidor MU LINUX Season 6 Episode 3 com cliente nativo para Windows e Linux. Crie sua conta e baixe o launcher oficial com instalação automática." />
+  <title>MU LINUX — Season 6 Episode 3 | Conta, Personagens &amp; Download</title>
+  <meta name="description" content="Um servidor de MU Online Season 6 feito pra jogar sem pressa, com progressão clássica 1x e drop equilibrado. Roda liso tanto no Windows quanto no Linux." />
   <link rel="icon" type="image/png" href="assets/app-icon.png" />
   <style>
     :root {
@@ -62,6 +62,10 @@
       color: var(--gold-pale);
     }
 
+    .hidden {
+      display: none !important;
+    }
+
     .container {
       width: 100%;
       max-width: 1120px;
@@ -74,7 +78,7 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(9, 13, 22, 0.86);
+      background: rgba(9, 13, 22, 0.88);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border-subtle);
     }
@@ -83,18 +87,19 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       height: 66px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
       font-weight: 700;
       letter-spacing: 0.08em;
       color: var(--gold-pale);
       font-size: 1.05rem;
+      flex-shrink: 0;
     }
 
     .brand img {
@@ -108,7 +113,7 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 22px;
+      gap: 20px;
       font-size: 0.92rem;
     }
 
@@ -120,6 +125,26 @@
 
     .nav-links a:hover {
       color: var(--gold-light);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(217, 167, 74, 0.14);
+      border: 1px solid rgba(217, 167, 74, 0.45);
+      color: var(--gold-pale);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .status-pill {
@@ -167,7 +192,7 @@
 
     /* Hero */
     .hero {
-      padding: 28px 0 22px;
+      padding: 26px 0 20px;
     }
 
     .hero-card {
@@ -187,15 +212,15 @@
       position: absolute;
       inset: 0;
       background:
-        linear-gradient(95deg, rgba(9, 13, 22, 0.94) 0%, rgba(9, 13, 22, 0.78) 52%, rgba(9, 13, 22, 0.35) 100%),
-        linear-gradient(180deg, rgba(9, 13, 22, 0.15) 0%, rgba(9, 13, 22, 0.90) 100%);
+        linear-gradient(95deg, rgba(9, 13, 22, 0.94) 0%, rgba(9, 13, 22, 0.80) 54%, rgba(9, 13, 22, 0.36) 100%),
+        linear-gradient(180deg, rgba(9, 13, 22, 0.15) 0%, rgba(9, 13, 22, 0.92) 100%);
     }
 
     .hero-content {
       position: relative;
       z-index: 1;
-      padding: 36px 38px;
-      max-width: 680px;
+      padding: 34px 36px;
+      max-width: 720px;
     }
 
     .eyebrow {
@@ -224,16 +249,16 @@
     }
 
     .hero p {
-      color: #d6deed;
+      color: #dce3f0;
       font-size: 1.02rem;
       margin-bottom: 22px;
-      max-width: 560px;
+      max-width: 620px;
     }
 
     .hero-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 11px;
       margin-bottom: 20px;
     }
 
@@ -241,11 +266,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 9px;
-      padding: 12px 22px;
+      gap: 8px;
+      padding: 11px 20px;
       border-radius: var(--radius-md);
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.93rem;
       cursor: pointer;
       border: 1px solid transparent;
       transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
@@ -253,6 +278,12 @@
 
     .btn:active {
       transform: translateY(1px);
+    }
+
+    .btn-sm {
+      padding: 7px 13px;
+      font-size: 0.83rem;
+      border-radius: 8px;
     }
 
     .btn-primary {
@@ -285,6 +316,17 @@
       color: var(--gold-pale);
     }
 
+    .btn-danger {
+      background: rgba(241, 102, 103, 0.12);
+      color: #ffc5c5;
+      border-color: rgba(241, 102, 103, 0.42);
+    }
+
+    .btn-danger:hover {
+      background: rgba(241, 102, 103, 0.22);
+      color: #ffe2e2;
+    }
+
     .hero-meta {
       display: flex;
       flex-wrap: wrap;
@@ -300,12 +342,273 @@
       border-radius: 6px;
     }
 
+    /* Account Dashboard (Logged In) */
+    .dashboard-section {
+      padding: 6px 0 22px;
+    }
+
+    .dashboard-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(217, 167, 74, 0.18);
+    }
+
+    .dashboard-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dashboard-title h2 {
+      font-size: 1.4rem;
+      color: var(--gold-pale);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid rgba(217, 167, 74, 0.4);
+      background: rgba(217, 167, 74, 0.14);
+      color: var(--gold-pale);
+    }
+
+    .badge-green {
+      border-color: rgba(56, 193, 114, 0.45);
+      background: rgba(56, 193, 114, 0.14);
+      color: #bff0d1;
+    }
+
+    .badge-blue {
+      border-color: rgba(104, 168, 255, 0.45);
+      background: rgba(104, 168, 255, 0.14);
+      color: #cce3ff;
+    }
+
+    .badge-red {
+      border-color: rgba(241, 102, 103, 0.5);
+      background: rgba(241, 102, 103, 0.15);
+      color: #ffd0d0;
+    }
+
+    .dashboard-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .account-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .metric-box {
+      background: rgba(10, 15, 26, 0.85);
+      border: 1px solid rgba(217, 167, 74, 0.18);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .metric-box .label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .metric-box .value {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .metric-box .value.gold {
+      color: var(--gold-light);
+    }
+
+    .chars-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 14px;
+    }
+
+    .chars-heading h3 {
+      font-size: 1.1rem;
+      color: var(--gold-pale);
+    }
+
+    .chars-heading span {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .chars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .char-card {
+      background: rgba(10, 15, 26, 0.9);
+      border: 1px solid rgba(217, 167, 74, 0.24);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .char-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .char-name {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--gold-pale);
+      line-height: 1.2;
+    }
+
+    .char-class {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .char-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .char-info-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
+      font-size: 0.84rem;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(18, 25, 40, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .char-info-item span {
+      display: block;
+      font-size: 0.73rem;
+      color: var(--text-dim);
+    }
+
+    .char-info-item strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .stats-grid.has-cmd {
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .stat-pill {
+      text-align: center;
+      padding: 8px 6px;
+      border-radius: 8px;
+      background: rgba(217, 167, 74, 0.07);
+      border: 1px solid rgba(217, 167, 74, 0.18);
+    }
+
+    .stat-pill span {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      letter-spacing: 0.05em;
+    }
+
+    .stat-pill strong {
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
+    .equip-list {
+      list-style: none;
+      margin-top: 10px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .equip-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 0.82rem;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: rgba(18, 25, 40, 0.65);
+    }
+
+    .equip-slot {
+      color: var(--text-dim);
+      font-size: 0.76rem;
+      flex-shrink: 0;
+    }
+
+    .equip-name {
+      color: var(--text-main);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .equip-name .lvl {
+      color: var(--gold-light);
+    }
+
+    .equip-name .extra {
+      color: #8cc2ff;
+      font-weight: 500;
+      font-size: 0.75rem;
+    }
+
+    .empty-chars {
+      padding: 24px;
+      text-align: center;
+      border-radius: var(--radius-md);
+      background: rgba(10, 15, 26, 0.75);
+      border: 1px dashed rgba(217, 167, 74, 0.3);
+      color: var(--text-muted);
+      font-size: 0.93rem;
+    }
+
     /* Main Grid */
     .main-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
       gap: 24px;
-      padding: 14px 0 28px;
+      padding: 12px 0 28px;
       align-items: start;
     }
 
@@ -313,18 +616,18 @@
       background: linear-gradient(180deg, rgba(20, 28, 44, 0.96) 0%, rgba(14, 20, 33, 0.98) 100%);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
-      padding: 28px;
+      padding: 26px;
       box-shadow: var(--shadow-card);
     }
 
     .card-header {
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       padding-bottom: 14px;
       border-bottom: 1px solid rgba(217, 167, 74, 0.16);
     }
 
     .card-header h2 {
-      font-size: 1.35rem;
+      font-size: 1.32rem;
       color: var(--gold-pale);
       letter-spacing: 0.02em;
       margin-bottom: 4px;
@@ -332,7 +635,41 @@
 
     .card-header p {
       color: var(--text-muted);
+      font-size: 0.91rem;
+    }
+
+    /* Auth Tabs */
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 5px;
+      border-radius: var(--radius-md);
+      background: rgba(9, 13, 22, 0.85);
+      border: 1px solid rgba(217, 167, 74, 0.22);
+      margin-bottom: 20px;
+    }
+
+    .auth-tab {
+      padding: 10px 12px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
       font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .auth-tab:hover {
+      color: var(--text-main);
+    }
+
+    .auth-tab.active {
+      background: linear-gradient(180deg, rgba(217, 167, 74, 0.24) 0%, rgba(168, 118, 34, 0.22) 100%);
+      border-color: rgba(232, 190, 106, 0.5);
+      color: var(--gold-pale);
     }
 
     /* Form */
@@ -521,21 +858,21 @@
     details {
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: var(--radius-sm);
-      padding: 11px 14px;
+      padding: 10px 13px;
       background: rgba(10, 14, 24, 0.65);
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
     details summary {
       cursor: pointer;
       font-weight: 600;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: var(--text-main);
     }
 
     details p, details pre {
       margin-top: 9px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       color: var(--text-muted);
     }
 
@@ -629,13 +966,20 @@
         display: none;
       }
       .hero-content {
-        padding: 24px 20px;
+        padding: 22px 18px;
       }
       .card {
-        padding: 20px;
+        padding: 18px;
       }
       .form-row-2 {
         grid-template-columns: 1fr;
+      }
+      .stats-grid.has-cmd {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .status-pill {
+        padding: 5px 10px;
+        font-size: 0.78rem;
       }
     }
   </style>
@@ -648,13 +992,19 @@
         <span>MU LINUX</span>
       </a>
       <nav class="nav-links" aria-label="Navegação principal">
-        <a href="#cadastro">Criar Conta</a>
+        <a href="#conta" id="navLoginLink">Entrar</a>
+        <a href="#conta" id="navRegisterLink">Criar Conta</a>
         <a href="#download">Baixar Launcher</a>
         <a href="#como-jogar">Como Jogar</a>
       </nav>
-      <div id="serverStatusPill" class="status-pill" aria-live="polite">
-        <span class="status-dot"></span>
-        <span id="serverStatusText">Verificando servidor...</span>
+      <div class="topbar-right">
+        <a href="#painel-conta" id="topbarUserChip" class="user-chip hidden">
+          <span id="topbarUserName">Conta</span>
+        </a>
+        <div id="serverStatusPill" class="status-pill" aria-live="polite">
+          <span class="status-dot"></span>
+          <span id="serverStatusText">Verificando...</span>
+        </div>
       </div>
     </div>
   </header>
@@ -663,139 +1013,228 @@
     <section class="hero">
       <div class="hero-card">
         <div class="hero-content">
-          <div class="eyebrow">Season 6 Episode 3 • OpenMU</div>
+          <div class="eyebrow">Season 6 Episode 3 • OpenMU • 1x Clássico</div>
           <h1>MU LINUX</h1>
           <p>
-            Servidor clássico Season 6 com cliente moderno nativo para <strong>Windows</strong> e <strong>Linux</strong>.
-            Crie sua conta em segundos e deixe o launcher instalar tudo automaticamente.
+            Um servidor de MU Online Season 6 feito pra jogar sem pressa, com progressão clássica 1x e drop equilibrado.
+            Roda liso tanto no Windows quanto no Linux — é só baixar o launcher, criar sua conta e entrar.
           </p>
           <div class="hero-actions">
-            <a href="#cadastro" class="btn btn-primary">Criar Conta Agora</a>
+            <a href="#conta" id="heroRegisterBtn" class="btn btn-primary">Criar Conta Agora</a>
+            <a href="#conta" id="heroLoginBtn" class="btn btn-secondary">Entrar / Meus Personagens</a>
             <a href="#download" class="btn btn-secondary">Baixar Launcher</a>
           </div>
           <div class="hero-meta">
+            <span class="meta-tag">Progressão Clássica 1x</span>
             <span class="meta-tag">Cliente MuMain v1.51.0</span>
-            <span class="meta-tag">Auto-instalador com retomada</span>
-            <span class="meta-tag">Áudio &amp; músicas Season 6</span>
+            <span class="meta-tag">Windows &amp; Linux Nativos</span>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="main-grid">
-      <!-- Cadastro -->
-      <article id="cadastro" class="card">
-        <div class="card-header">
-          <h2>Criar Conta</h2>
-          <p>Sua conta fica ativa imediatamente após o cadastro.</p>
+    <!-- Painel da Conta (exibido após login) -->
+    <section id="painel-conta" class="dashboard-section hidden" aria-live="polite">
+      <article class="card">
+        <div class="dashboard-header">
+          <div>
+            <div class="dashboard-title">
+              <h2 id="dashLoginName">Minha Conta</h2>
+              <span id="dashAccountState" class="badge badge-green">Normal</span>
+            </div>
+            <p id="dashSubtitle" style="color: var(--text-muted); font-size: 0.88rem; margin-top: 4px;"></p>
+          </div>
+          <div class="dashboard-actions">
+            <button id="refreshAccountBtn" type="button" class="btn btn-secondary btn-sm">Atualizar dados</button>
+            <button id="logoutBtn" type="button" class="btn btn-danger btn-sm">Sair</button>
+          </div>
         </div>
 
-        <form id="registerForm" class="form-grid" novalidate>
-          <!-- Honeypot anti-bot -->
-          <div class="hp-field" aria-hidden="true">
-            <label for="website">Website</label>
-            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        <div id="dashFeedback" class="feedback" role="status" style="margin-bottom: 16px;"></div>
+
+        <div id="accountMetrics" class="account-metrics"></div>
+
+        <div class="chars-heading">
+          <h3>Meus Personagens</h3>
+          <span id="charsCountText">0 personagens</span>
+        </div>
+
+        <div id="charactersGrid" class="chars-grid"></div>
+      </article>
+    </section>
+
+    <section class="main-grid">
+      <!-- Conta: Entrar / Criar Conta -->
+      <article id="conta" class="card">
+        <div class="auth-tabs" role="tablist" aria-label="Acesso à conta">
+          <button type="button" id="tabBtnLogin" class="auth-tab" role="tab" aria-selected="false">
+            Entrar na Conta
+          </button>
+          <button type="button" id="tabBtnRegister" class="auth-tab active" role="tab" aria-selected="true">
+            Criar Conta
+          </button>
+        </div>
+
+        <!-- Painel Login -->
+        <div id="panelLogin" class="hidden">
+          <div class="card-header">
+            <h2>Entrar na Conta</h2>
+            <p>Acesse pelo celular ou PC para consultar seus personagens, atributos, Zen e equipamentos.</p>
           </div>
 
-          <div class="field">
-            <label for="loginName">
-              <span>Login</span>
-              <span class="opt">3 a 10 caracteres</span>
-            </label>
-            <input
-              id="loginName"
-              name="loginName"
-              type="text"
-              minlength="3"
-              maxlength="10"
-              required
-              autocomplete="username"
-              placeholder="Ex: cavaleiro"
-            />
-            <span class="hint">Letras, números ou símbolos ASCII sem espaços nem acentos.</span>
-          </div>
-
-          <div class="form-row-2">
+          <form id="loginForm" class="form-grid" novalidate>
             <div class="field">
-              <label for="password">
-                <span>Senha</span>
-                <span class="opt">3 a 20 caracteres</span>
-              </label>
+              <label for="loginUser"><span>Login</span></label>
+              <input
+                id="loginUser"
+                name="loginName"
+                type="text"
+                maxlength="10"
+                required
+                autocomplete="username"
+                placeholder="Seu login do jogo"
+              />
+            </div>
+
+            <div class="field">
+              <label for="loginPass"><span>Senha</span></label>
               <div class="input-wrap">
                 <input
-                  id="password"
+                  id="loginPass"
                   name="password"
                   class="has-toggle"
                   type="password"
-                  minlength="3"
                   maxlength="20"
                   required
-                  autocomplete="new-password"
-                  placeholder="Digite sua senha"
+                  autocomplete="current-password"
+                  placeholder="Sua senha do jogo"
                 />
-                <button type="button" class="toggle-pw" data-target="password">Mostrar</button>
+                <button type="button" class="toggle-pw" data-target="loginPass">Mostrar</button>
               </div>
             </div>
 
-            <div class="field">
-              <label for="confirmPassword">
-                <span>Confirmar Senha</span>
-              </label>
-              <div class="input-wrap">
-                <input
-                  id="confirmPassword"
-                  name="confirmPassword"
-                  class="has-toggle"
-                  type="password"
-                  minlength="3"
-                  maxlength="20"
-                  required
-                  autocomplete="new-password"
-                  placeholder="Repita a senha"
-                />
-                <button type="button" class="toggle-pw" data-target="confirmPassword">Mostrar</button>
-              </div>
-            </div>
+            <div id="loginFeedback" class="feedback" role="status" aria-live="polite"></div>
+
+            <button id="loginSubmitBtn" type="submit" class="btn btn-primary" style="width: 100%;">
+              Entrar e Ver Personagens
+            </button>
+          </form>
+        </div>
+
+        <!-- Painel Cadastro -->
+        <div id="panelRegister">
+          <div class="card-header">
+            <h2>Criar Conta</h2>
+            <p>Sua conta fica ativa imediatamente após o cadastro.</p>
           </div>
 
-          <div class="form-row-2">
-            <div class="field">
-              <label for="email">
-                <span>E-mail</span>
-                <span class="opt">Opcional</span>
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                maxlength="120"
-                autocomplete="email"
-                placeholder="voce@exemplo.com"
-              />
+          <form id="registerForm" class="form-grid" novalidate>
+            <!-- Honeypot anti-bot -->
+            <div class="hp-field" aria-hidden="true">
+              <label for="website">Website</label>
+              <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
             </div>
 
             <div class="field">
-              <label for="securityCode">
-                <span>Código de Exclusão</span>
-                <span class="opt">Opcional • 7 números</span>
+              <label for="loginName">
+                <span>Login</span>
+                <span class="opt">3 a 10 caracteres</span>
               </label>
               <input
-                id="securityCode"
-                name="securityCode"
+                id="loginName"
+                name="loginName"
                 type="text"
-                inputmode="numeric"
-                maxlength="7"
-                placeholder="Ex: 1234567"
+                minlength="3"
+                maxlength="10"
+                required
+                autocomplete="username"
+                placeholder="Ex: cavaleiro"
               />
+              <span class="hint">Letras, números ou símbolos ASCII sem espaços nem acentos.</span>
             </div>
-          </div>
 
-          <div id="formFeedback" class="feedback" role="status" aria-live="polite"></div>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="password">
+                  <span>Senha</span>
+                  <span class="opt">3 a 20 caracteres</span>
+                </label>
+                <div class="input-wrap">
+                  <input
+                    id="password"
+                    name="password"
+                    class="has-toggle"
+                    type="password"
+                    minlength="3"
+                    maxlength="20"
+                    required
+                    autocomplete="new-password"
+                    placeholder="Digite sua senha"
+                  />
+                  <button type="button" class="toggle-pw" data-target="password">Mostrar</button>
+                </div>
+              </div>
 
-          <button id="submitBtn" type="submit" class="btn btn-primary" style="width: 100%;">
-            Criar Conta no MU LINUX
-          </button>
-        </form>
+              <div class="field">
+                <label for="confirmPassword">
+                  <span>Confirmar Senha</span>
+                </label>
+                <div class="input-wrap">
+                  <input
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    class="has-toggle"
+                    type="password"
+                    minlength="3"
+                    maxlength="20"
+                    required
+                    autocomplete="new-password"
+                    placeholder="Repita a senha"
+                  />
+                  <button type="button" class="toggle-pw" data-target="confirmPassword">Mostrar</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label for="email">
+                  <span>E-mail</span>
+                  <span class="opt">Opcional</span>
+                </label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  maxlength="120"
+                  autocomplete="email"
+                  placeholder="voce@exemplo.com"
+                />
+              </div>
+
+              <div class="field">
+                <label for="securityCode">
+                  <span>Código de Exclusão</span>
+                  <span class="opt">Opcional • 7 números</span>
+                </label>
+                <input
+                  id="securityCode"
+                  name="securityCode"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="7"
+                  placeholder="Ex: 1234567"
+                />
+              </div>
+            </div>
+
+            <div id="formFeedback" class="feedback" role="status" aria-live="polite"></div>
+
+            <button id="submitBtn" type="submit" class="btn btn-primary" style="width: 100%;">
+              Criar Conta no MU LINUX
+            </button>
+          </form>
+        </div>
       </article>
 
       <!-- Download -->
@@ -896,6 +1335,7 @@
       const GH_HOST = ["github", "com"].join(".");
       const REPO_BASE = "https://" + GH_HOST + "/" + ["dgmacbiel", "mu-linux-launcher"].join("/");
       const LATEST_DL = REPO_BASE + "/releases/latest/download/";
+      const TOKEN_KEY = "mulinux_auth_token_v1";
 
       document.getElementById("dlWin").href = LATEST_DL + "MuLinux-win-x64.exe";
       document.getElementById("dlLinuxAppImage").href = LATEST_DL + "MuLinux-x86_64.AppImage";
@@ -905,6 +1345,37 @@
 
       const statusPill = document.getElementById("serverStatusPill");
       const statusText = document.getElementById("serverStatusText");
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatNum(n) {
+        const num = Number(n || 0);
+        return Number.isFinite(num) ? num.toLocaleString("pt-BR") : "0";
+      }
+
+      function formatDate(iso) {
+        if (!iso) return "—";
+        try {
+          const d = new Date(iso);
+          if (isNaN(d.getTime())) return "—";
+          return d.toLocaleString("pt-BR", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+          });
+        } catch (_) {
+          return "—";
+        }
+      }
 
       async function checkServerStatus() {
         try {
@@ -920,7 +1391,7 @@
             statusText.textContent = "Cadastro Ativo";
           } else {
             statusPill.classList.add("offline");
-            statusText.textContent = "Servidor em Manutenção";
+            statusText.textContent = "Em Manutenção";
           }
         } catch (_) {
           statusPill.classList.remove("online");
@@ -931,6 +1402,30 @@
 
       checkServerStatus();
       setInterval(checkServerStatus, 45000);
+
+      // Auth tabs
+      const tabBtnLogin = document.getElementById("tabBtnLogin");
+      const tabBtnRegister = document.getElementById("tabBtnRegister");
+      const panelLogin = document.getElementById("panelLogin");
+      const panelRegister = document.getElementById("panelRegister");
+
+      function setAuthTab(tab) {
+        const isLogin = tab === "login";
+        tabBtnLogin.classList.toggle("active", isLogin);
+        tabBtnLogin.setAttribute("aria-selected", String(isLogin));
+        tabBtnRegister.classList.toggle("active", !isLogin);
+        tabBtnRegister.setAttribute("aria-selected", String(!isLogin));
+        panelLogin.classList.toggle("hidden", !isLogin);
+        panelRegister.classList.toggle("hidden", isLogin);
+      }
+
+      tabBtnLogin.addEventListener("click", () => setAuthTab("login"));
+      tabBtnRegister.addEventListener("click", () => setAuthTab("register"));
+
+      document.getElementById("navLoginLink").addEventListener("click", () => setAuthTab("login"));
+      document.getElementById("navRegisterLink").addEventListener("click", () => setAuthTab("register"));
+      document.getElementById("heroLoginBtn").addEventListener("click", () => setAuthTab("login"));
+      document.getElementById("heroRegisterBtn").addEventListener("click", () => setAuthTab("register"));
 
       // Show/Hide password toggles
       document.querySelectorAll(".toggle-pw").forEach((btn) => {
@@ -943,6 +1438,247 @@
         });
       });
 
+      // Dashboard rendering
+      const dashboardSection = document.getElementById("painel-conta");
+      const topbarUserChip = document.getElementById("topbarUserChip");
+      const topbarUserName = document.getElementById("topbarUserName");
+      const dashLoginName = document.getElementById("dashLoginName");
+      const dashAccountState = document.getElementById("dashAccountState");
+      const dashSubtitle = document.getElementById("dashSubtitle");
+      const dashFeedback = document.getElementById("dashFeedback");
+      const accountMetrics = document.getElementById("accountMetrics");
+      const charsCountText = document.getElementById("charsCountText");
+      const charactersGrid = document.getElementById("charactersGrid");
+      const refreshAccountBtn = document.getElementById("refreshAccountBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+
+      function showBoxFeedback(el, type, msg) {
+        if (!msg) {
+          el.className = "feedback";
+          el.textContent = "";
+          return;
+        }
+        el.className = "feedback show " + type;
+        el.textContent = msg;
+      }
+
+      function renderDashboard(account, characters) {
+        dashLoginName.textContent = account.loginName || "Minha Conta";
+        topbarUserName.textContent = account.loginName || "Minha Conta";
+        topbarUserChip.classList.remove("hidden");
+        dashboardSection.classList.remove("hidden");
+
+        const st = Number(account.state || 0);
+        dashAccountState.textContent = account.stateLabel || "Normal";
+        dashAccountState.className = "badge " + (st >= 4 ? "badge-red" : st >= 2 ? "badge-blue" : "badge-green");
+
+        const subParts = [];
+        if (account.email) subParts.push("E-mail: " + account.email);
+        subParts.push("Cadastro: " + formatDate(account.registrationDate));
+        subParts.push("Último acesso: " + formatDate(account.lastSeenDate));
+        dashSubtitle.textContent = subParts.join("  •  ");
+
+        const metrics = [
+          { label: "Zen no Baú", value: formatNum(account.vaultZen) + " Zen", gold: true },
+          { label: "WCoinC", value: formatNum(account.wCoinC), gold: false },
+          { label: "WCoinP", value: formatNum(account.wCoinP), gold: false },
+          { label: "Goblin Points", value: formatNum(account.goblinPoints), gold: false },
+          { label: "Baú Estendido", value: account.isVaultExtended ? "Sim" : "Não", gold: false }
+        ];
+
+        accountMetrics.innerHTML = metrics.map((m) => (
+          '<div class="metric-box">' +
+            '<span class="label">' + escapeHtml(m.label) + '</span>' +
+            '<span class="value' + (m.gold ? ' gold' : '') + '">' + escapeHtml(m.value) + '</span>' +
+          '</div>'
+        )).join("");
+
+        const list = Array.isArray(characters) ? characters : [];
+        charsCountText.textContent = list.length === 1 ? "1 personagem" : list.length + " personagens";
+
+        if (list.length === 0) {
+          charactersGrid.innerHTML =
+            '<div class="empty-chars">Nenhum personagem criado ainda nesta conta. Abra o launcher do MU LINUX, entre no servidor e crie seu primeiro herói!</div>';
+          return;
+        }
+
+        charactersGrid.innerHTML = list.map((ch) => {
+          const badges = ['<span class="badge">Lv. ' + escapeHtml(ch.level) + '</span>'];
+          if (ch.masterLevel > 0 || ch.isMasterClass) {
+            badges.push('<span class="badge badge-blue">ML ' + escapeHtml(ch.masterLevel) + '</span>');
+          }
+          if (ch.resets > 0) {
+            badges.push('<span class="badge badge-green">' + escapeHtml(ch.resets) + ' Resets</span>');
+          }
+          if (ch.pkCount > 0) {
+            badges.push('<span class="badge badge-red">PK ' + escapeHtml(ch.pkCount) + '</span>');
+          }
+
+          const stats = ch.stats || {};
+          const statItems = [
+            { k: "FOR", v: stats.strength },
+            { k: "AGI", v: stats.agility },
+            { k: "VIT", v: stats.vitality },
+            { k: "ENE", v: stats.energy }
+          ];
+          if (ch.showLeadership) {
+            statItems.push({ k: "CMD", v: stats.leadership });
+          }
+
+          const freePts = formatNum(ch.levelUpPoints) +
+            (ch.masterLevelUpPoints > 0 ? " (+ " + formatNum(ch.masterLevelUpPoints) + " ML)" : "");
+
+          const guildText = ch.guildName
+            ? ch.guildName + (ch.guildRole ? " (" + ch.guildRole + ")" : "")
+            : "Sem guilda";
+
+          const equipped = Array.isArray(ch.equippedItems) ? ch.equippedItems : [];
+          let equipHtml = "";
+          if (equipped.length > 0) {
+            const rows = equipped.map((it) => {
+              const lvl = it.level > 0 ? ' <span class="lvl">+' + escapeHtml(it.level) + '</span>' : "";
+              const extras = [];
+              if (it.hasSkill) extras.push("Skill");
+              if (it.socketCount > 0) extras.push(it.socketCount + " Socket" + (it.socketCount > 1 ? "s" : ""));
+              const extraHtml = extras.length ? ' <span class="extra">[' + escapeHtml(extras.join(" • ")) + ']</span>' : "";
+              return (
+                '<li>' +
+                  '<span class="equip-slot">' + escapeHtml(it.slotName) + '</span>' +
+                  '<span class="equip-name">' + escapeHtml(it.name) + lvl + extraHtml + '</span>' +
+                '</li>'
+              );
+            }).join("");
+            equipHtml =
+              '<details>' +
+                '<summary>Itens equipados (' + equipped.length + ')</summary>' +
+                '<ul class="equip-list">' + rows + '</ul>' +
+              '</details>';
+          } else {
+            equipHtml = '<div style="font-size: 0.8rem; color: var(--text-dim);">Nenhum item equipado no momento.</div>';
+          }
+
+          return (
+            '<div class="char-card">' +
+              '<div class="char-top">' +
+                '<div>' +
+                  '<div class="char-name">' + escapeHtml(ch.name) + '</div>' +
+                  '<div class="char-class">' + escapeHtml(ch.className) + '</div>' +
+                '</div>' +
+                '<div class="char-badges">' + badges.join("") + '</div>' +
+              '</div>' +
+              '<div class="char-info-list">' +
+                '<div class="char-info-item"><span>Localização</span><strong>' + escapeHtml(ch.mapName) + ' (' + escapeHtml(ch.positionX) + ', ' + escapeHtml(ch.positionY) + ')</strong></div>' +
+                '<div class="char-info-item"><span>Zen na Mochila</span><strong>' + escapeHtml(formatNum(ch.zen)) + '</strong></div>' +
+                '<div class="char-info-item"><span>Pontos Livres</span><strong>' + escapeHtml(freePts) + '</strong></div>' +
+                '<div class="char-info-item"><span>Guilda</span><strong>' + escapeHtml(guildText) + '</strong></div>' +
+                '<div class="char-info-item"><span>Experiência</span><strong>' + escapeHtml(formatNum(ch.experience)) + '</strong></div>' +
+                '<div class="char-info-item"><span>Itens na Mochila</span><strong>' + escapeHtml(formatNum(ch.inventoryItemCount)) + '</strong></div>' +
+              '</div>' +
+              '<div class="stats-grid' + (ch.showLeadership ? ' has-cmd' : '') + '">' +
+                statItems.map((s) => (
+                  '<div class="stat-pill"><span>' + s.k + '</span><strong>' + escapeHtml(formatNum(s.v)) + '</strong></div>'
+                )).join("") +
+              '</div>' +
+              equipHtml +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function clearSession() {
+        try { localStorage.removeItem(TOKEN_KEY); } catch (_) {}
+        dashboardSection.classList.add("hidden");
+        topbarUserChip.classList.add("hidden");
+        showBoxFeedback(dashFeedback, "", "");
+      }
+
+      async function loadCurrentSession(silent) {
+        let token = null;
+        try { token = localStorage.getItem(TOKEN_KEY); } catch (_) {}
+        if (!token) return;
+
+        if (!silent) {
+          refreshAccountBtn.disabled = true;
+          refreshAccountBtn.textContent = "Atualizando...";
+          showBoxFeedback(dashFeedback, "", "");
+        }
+
+        try {
+          const res = await fetch(API_BASE + "/me", {
+            method: "GET",
+            headers: { "Authorization": "Bearer " + token, "Accept": "application/json" },
+            cache: "no-store"
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.ok && data.account) {
+            renderDashboard(data.account, data.characters);
+          } else if (res.status === 401) {
+            clearSession();
+          } else if (!silent) {
+            showBoxFeedback(dashFeedback, "error", data.message || "Não foi possível atualizar os dados agora.");
+          }
+        } catch (_) {
+          if (!silent) {
+            showBoxFeedback(dashFeedback, "error", "Sem conexão com o servidor para atualizar os dados.");
+          }
+        } finally {
+          if (!silent) {
+            refreshAccountBtn.disabled = false;
+            refreshAccountBtn.textContent = "Atualizar dados";
+          }
+        }
+      }
+
+      refreshAccountBtn.addEventListener("click", () => loadCurrentSession(false));
+      logoutBtn.addEventListener("click", () => {
+        clearSession();
+        setAuthTab("login");
+      });
+
+      // Login form
+      const loginForm = document.getElementById("loginForm");
+      const loginSubmitBtn = document.getElementById("loginSubmitBtn");
+      const loginFeedback = document.getElementById("loginFeedback");
+
+      loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        showBoxFeedback(loginFeedback, "", "");
+
+        const loginName = document.getElementById("loginUser").value.trim();
+        const password = document.getElementById("loginPass").value;
+
+        if (!loginName || !password) {
+          showBoxFeedback(loginFeedback, "error", "Informe seu login e sua senha.");
+          return;
+        }
+
+        loginSubmitBtn.disabled = true;
+        loginSubmitBtn.textContent = "Entrando...";
+
+        try {
+          const res = await fetch(API_BASE + "/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({ loginName, password })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.ok && data.token && data.account) {
+            try { localStorage.setItem(TOKEN_KEY, data.token); } catch (_) {}
+            loginForm.reset();
+            renderDashboard(data.account, data.characters);
+            dashboardSection.scrollIntoView({ behavior: "smooth", block: "start" });
+          } else {
+            showBoxFeedback(loginFeedback, "error", data.message || data.detail || "Login ou senha incorretos.");
+          }
+        } catch (_) {
+          showBoxFeedback(loginFeedback, "error", "Sem conexão com o servidor no momento. Tente novamente em instantes.");
+        } finally {
+          loginSubmitBtn.disabled = false;
+          loginSubmitBtn.textContent = "Entrar e Ver Personagens";
+        }
+      });
+
+      // Register form
       const form = document.getElementById("registerForm");
       const submitBtn = document.getElementById("submitBtn");
       const feedback = document.getElementById("formFeedback");
@@ -952,14 +1688,9 @@
       const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
       const CODE_RE = /^\d{7}$/;
 
-      function showFeedback(type, message) {
-        feedback.className = "feedback show " + type;
-        feedback.textContent = message;
-      }
-
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
-        feedback.className = "feedback";
+        showBoxFeedback(feedback, "", "");
 
         const loginName = document.getElementById("loginName").value.trim();
         const password = document.getElementById("password").value;
@@ -969,23 +1700,23 @@
         const website = document.getElementById("website").value;
 
         if (!LOGIN_RE.test(loginName)) {
-          showFeedback("error", "O login deve ter entre 3 e 10 caracteres ASCII sem espaços ou acentos.");
+          showBoxFeedback(feedback, "error", "O login deve ter entre 3 e 10 caracteres ASCII sem espaços ou acentos.");
           return;
         }
         if (!PASS_RE.test(password)) {
-          showFeedback("error", "A senha deve ter entre 3 e 20 caracteres ASCII imprimíveis.");
+          showBoxFeedback(feedback, "error", "A senha deve ter entre 3 e 20 caracteres ASCII imprimíveis.");
           return;
         }
         if (password !== confirmPassword) {
-          showFeedback("error", "As senhas não coincidem. Confira e tente novamente.");
+          showBoxFeedback(feedback, "error", "As senhas não coincidem. Confira e tente novamente.");
           return;
         }
         if (email && !EMAIL_RE.test(email)) {
-          showFeedback("error", "Informe um endereço de e-mail válido ou deixe o campo em branco.");
+          showBoxFeedback(feedback, "error", "Informe um endereço de e-mail válido ou deixe o campo em branco.");
           return;
         }
         if (securityCode && !CODE_RE.test(securityCode)) {
-          showFeedback("error", "O código de exclusão deve conter exatamente 7 números (ou ficar vazio).");
+          showBoxFeedback(feedback, "error", "O código de exclusão deve conter exatamente 7 números (ou ficar vazio).");
           return;
         }
 
@@ -1001,19 +1732,22 @@
 
           const data = await res.json().catch(() => ({}));
           if (res.ok && data.ok) {
-            showFeedback("success", data.message || ('Conta "' + loginName + '" criada com sucesso!'));
+            showBoxFeedback(feedback, "success", data.message || ('Conta "' + loginName + '" criada com sucesso!'));
             form.reset();
           } else {
             const msg = data.message || data.detail || "Não foi possível criar a conta. Tente novamente.";
-            showFeedback("error", msg);
+            showBoxFeedback(feedback, "error", msg);
           }
         } catch (_) {
-          showFeedback("error", "Sem conexão com o servidor de cadastro no momento. Tente novamente em instantes.");
+          showBoxFeedback(feedback, "error", "Sem conexão com o servidor de cadastro no momento. Tente novamente em instantes.");
         } finally {
           submitBtn.disabled = false;
           submitBtn.textContent = "Criar Conta no MU LINUX";
         }
       });
+
+      // Auto-restore session if user already logged in on this browser/phone
+      loadCurrentSession(true);
     })();
   </script>
 </body>
