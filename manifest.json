@@ -1,8 +1,9 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "remoteHost": "vf35momn.free.tryportwarp.cc",
   "remoteConnectPort": 15685,
   "remoteGamePort": 13046,
+  "statusApiUrl": "https://g-eduardo.tail2167aa.ts.net/mu-api/status",
   "windowsDownloadUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/latest/download/MuLinux-win-x64.exe",
   "linuxAppImageDownloadUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/latest/download/MuLinux-x86_64.AppImage",
   "linuxBinaryDownloadUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/latest/download/MuLinux-linux-x64",
@@ -11,5 +12,5 @@
   "clientLinuxZipUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/download/client-v1.51.0/MuClient-linux-x64-v1.51.0.zip",
   "clientDataTarGzUrl": "https://github.com/Mutizens/MuMain/releases/download/data-1dca1ec64c46e125/MuMain-data-1dca1ec64c46e125.tar.gz",
   "clientAudioZipUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/download/client-v1.51.0/MuClient-audio-s6.zip",
-  "releaseNotes": "v1.1.0: Instalacao automatica do cliente Windows/Linux na primeira execucao (binarios MuMain v1.51.0 + dados + musicas/sons Season 6) com barra de progresso e retomada por etapa."
+  "releaseNotes": "v1.2.0: Integracao com API de status em tempo real (sala Debian, ping e jogadores online com atualizacao automatica a cada 30s)."
 }
