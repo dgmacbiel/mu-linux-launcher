@@ -802,7 +802,7 @@
           <!-- Right: Runtime + Version -->
           <TextBlock x:Name="VersionText"
                      Grid.Column="2"
-                     Text="AppImage v1.3.4"
+                     Text="AppImage v1.3.5"
                      FontSize="11.5"
                      FontWeight="SemiBold"
                      Foreground="#A7946B"
