@@ -6,6 +6,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -20,14 +21,25 @@ public sealed class UpdateService
         PropertyNameCaseInsensitive = true
     };
 
-    private static readonly HttpClient Http = new()
+    private static readonly HttpClient ManifestHttp = new()
     {
         Timeout = TimeSpan.FromSeconds(15)
     };
 
+    private static readonly HttpClient DownloadHttp = new(new HttpClientHandler
+    {
+        AllowAutoRedirect = true,
+        MaxAutomaticRedirections = 10
+    })
+    {
+        Timeout = TimeSpan.FromMinutes(10)
+    };
+
     static UpdateService()
     {
-        Http.DefaultRequestHeaders.UserAgent.ParseAdd($"MuLinuxLauncher/{CurrentVersion}");
+        var ua = $"MuLinuxLauncher/{CurrentVersion}";
+        ManifestHttp.DefaultRequestHeaders.UserAgent.ParseAdd(ua);
+        DownloadHttp.DefaultRequestHeaders.UserAgent.ParseAdd(ua);
     }
 
     public static string CurrentVersion
@@ -84,7 +96,7 @@ public sealed class UpdateService
                 request.Headers.TryAddWithoutValidation("X-GitHub-Api-Version", "2022-11-28");
             }
 
-            using var response = await Http.SendAsync(request, ct).ConfigureAwait(false);
+            using var response = await ManifestHttp.SendAsync(request, ct).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)
             {
                 return null;
@@ -183,9 +195,28 @@ public sealed class UpdateService
             : manifest.LinuxAppImageDownloadUrl;
     }
 
+    public static string? GetExpectedSha256ForCurrentPlatform(RemoteManifest manifest)
+    {
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+        {
+            return manifest.WindowsSha256;
+        }
+
+        var isAppImage = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("APPIMAGE"));
+        if (isAppImage && !string.IsNullOrWhiteSpace(manifest.LinuxAppImageDownloadUrl))
+        {
+            return manifest.LinuxAppImageSha256;
+        }
+
+        return !string.IsNullOrWhiteSpace(manifest.LinuxBinaryDownloadUrl)
+            ? manifest.LinuxBinarySha256
+            : manifest.LinuxAppImageSha256;
+    }
+
     public static async Task<(bool Ok, string Message)> DownloadAndApplySelfUpdateAsync(
         RemoteManifest manifest,
         IProgress<int>? progress = null,
+        Action? beforeRelaunch = null,
         CancellationToken ct = default)
     {
         var downloadUrl = GetDownloadUrlForCurrentPlatform(manifest);
@@ -202,63 +233,130 @@ public sealed class UpdateService
         }
 
         var tempPath = targetPath + ".new";
-        using (var response = await Http.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false))
-        {
-            response.EnsureSuccessStatusCode();
-            var total = response.Content.Headers.ContentLength ?? -1L;
-            await using var src = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
-            await using var dst = File.Create(tempPath);
+        TryDeleteFile(tempPath);
 
-            var buffer = new byte[65536];
+        try
+        {
+            long expectedTotal = -1;
             long received = 0;
-            int read;
-            while ((read = await src.ReadAsync(buffer, ct).ConfigureAwait(false)) > 0)
+
+            using (var response = await DownloadHttp.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false))
             {
-                await dst.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
-                received += read;
-                if (total > 0)
+                response.EnsureSuccessStatusCode();
+                expectedTotal = response.Content.Headers.ContentLength ?? -1L;
+
+                await using var src = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
+                await using var dst = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None, 131072, useAsync: true);
+
+                var buffer = new byte[131072];
+                int read;
+                while ((read = await src.ReadAsync(buffer, ct).ConfigureAwait(false)) > 0)
                 {
-                    progress?.Report((int)Math.Clamp(received * 100 / total, 0, 100));
+                    await dst.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
+                    received += read;
+                    if (expectedTotal > 0)
+                    {
+                        progress?.Report((int)Math.Clamp(received * 100 / expectedTotal, 0, 100));
+                    }
                 }
             }
-        }
 
-        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-        {
-            var scriptPath = Path.Combine(Path.GetTempPath(), $"mulinux_update_{Environment.ProcessId}.cmd");
-            var script = $"""
+            if (received <= 0 || (expectedTotal > 0 && received != expectedTotal))
+            {
+                TryDeleteFile(tempPath);
+                return (false, "Download incompleto da atualização. Tente novamente.");
+            }
+
+            var expectedSha256 = GetExpectedSha256ForCurrentPlatform(manifest)?.Trim();
+            if (!string.IsNullOrWhiteSpace(expectedSha256))
+            {
+                var actualSha256 = await ComputeSha256Async(tempPath, ct).ConfigureAwait(false);
+                if (!string.Equals(actualSha256, expectedSha256, StringComparison.OrdinalIgnoreCase))
+                {
+                    TryDeleteFile(tempPath);
+                    return (false, "Falha na verificação de integridade (SHA-256) do arquivo baixado.");
+                }
+            }
+
+            progress?.Report(100);
+
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            {
+                var scriptPath = Path.Combine(Path.GetTempPath(), $"mulinux_update_{Environment.ProcessId}.cmd");
+                var script = $"""
 @echo off
-timeout /t 2 /nobreak >nul
-move /y "{tempPath}" "{targetPath}"
-start "" "{targetPath}"
+setlocal
+set "SRC={tempPath}"
+set "DST={targetPath}"
+set /a retries=0
+:wait_loop
+timeout /t 1 /nobreak >nul
+move /y "%SRC%" "%DST%" >nul 2>&1
+if %errorlevel%==0 goto launch
+set /a retries+=1
+if %retries% LSS 20 goto wait_loop
+exit /b 1
+:launch
+start "" "%DST%" --restarting
 del "%~f0"
 """;
-            File.WriteAllText(scriptPath, script);
-            Process.Start(new ProcessStartInfo
+                File.WriteAllText(scriptPath, script);
+                beforeRelaunch?.Invoke();
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = "cmd.exe",
+                    Arguments = $"/c \"{scriptPath}\"",
+                    CreateNoWindow = true,
+                    UseShellExecute = false
+                });
+                return (true, "Atualização baixada! Reiniciando launcher...");
+            }
+            else
             {
-                FileName = "cmd.exe",
-                Arguments = $"/c \"{scriptPath}\"",
-                CreateNoWindow = true,
-                UseShellExecute = false
-            });
-            return (true, "Atualização baixada! Reiniciando launcher...");
+                File.SetUnixFileMode(
+                    tempPath,
+                    UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute |
+                    UnixFileMode.GroupRead | UnixFileMode.GroupExecute |
+                    UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
+
+                File.Move(tempPath, targetPath, overwrite: true);
+                beforeRelaunch?.Invoke();
+
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = targetPath,
+                    Arguments = "--restarting",
+                    UseShellExecute = false
+                });
+                return (true, "Atualização aplicada! Reiniciando launcher...");
+            }
         }
-        else
+        catch
         {
-            File.SetUnixFileMode(
-                tempPath,
-                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute |
-                UnixFileMode.GroupRead | UnixFileMode.GroupExecute |
-                UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
+            TryDeleteFile(tempPath);
+            throw;
+        }
+    }
 
-            File.Move(tempPath, targetPath, overwrite: true);
+    private static async Task<string> ComputeSha256Async(string filePath, CancellationToken ct)
+    {
+        await using var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read, 131072, useAsync: true);
+        var hash = await SHA256.HashDataAsync(stream, ct).ConfigureAwait(false);
+        return Convert.ToHexString(hash).ToLowerInvariant();
+    }
 
-            Process.Start(new ProcessStartInfo
+    private static void TryDeleteFile(string path)
+    {
+        try
+        {
+            if (File.Exists(path))
             {
-                FileName = targetPath,
-                UseShellExecute = false
-            });
-            return (true, "Atualização aplicada! Reiniciando launcher...");
+                File.Delete(path);
+            }
+        }
+        catch
+        {
+            // ignore
         }
     }
 }

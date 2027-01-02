@@ -11,6 +11,9 @@ public sealed class LauncherSettings
     [JsonPropertyName("clientDirectory")]
     public string ClientDirectory { get; set; } = "";
 
+    [JsonPropertyName("minimizeOnLaunch")]
+    public bool MinimizeOnLaunch { get; set; } = true;
+
     [JsonPropertyName("remoteHost")]
     public string RemoteHost { get; set; } = "vf35momn.free.tryportwarp.cc";
 
@@ -108,11 +111,26 @@ public sealed class RemoteManifest
     [JsonPropertyName("linuxBinaryDownloadUrl")]
     public string? LinuxBinaryDownloadUrl { get; set; }
 
+    [JsonPropertyName("windowsSha256")]
+    public string? WindowsSha256 { get; set; }
+
+    [JsonPropertyName("linuxAppImageSha256")]
+    public string? LinuxAppImageSha256 { get; set; }
+
+    [JsonPropertyName("linuxBinarySha256")]
+    public string? LinuxBinarySha256 { get; set; }
+
     [JsonPropertyName("releaseNotes")]
     public string? ReleaseNotes { get; set; }
 
     [JsonPropertyName("clientVersion")]
     public string? ClientVersion { get; set; }
+
+    [JsonPropertyName("clientDataVersion")]
+    public string? ClientDataVersion { get; set; }
+
+    [JsonPropertyName("clientAudioVersion")]
+    public string? ClientAudioVersion { get; set; }
 
     [JsonPropertyName("clientWindowsZipUrl")]
     public string? ClientWindowsZipUrl { get; set; }

@@ -25,7 +25,7 @@ public static class ServerProbeService
 
     static ServerProbeService()
     {
-        Http.DefaultRequestHeaders.UserAgent.ParseAdd("MuLinuxLauncher/1.2");
+        Http.DefaultRequestHeaders.UserAgent.ParseAdd($"MuLinuxLauncher/{UpdateService.CurrentVersion}");
     }
 
     public static async Task<ServerProbeResult> ProbeAsync(

@@ -22,7 +22,7 @@ public static class FileVerificationService
 
     static FileVerificationService()
     {
-        Http.DefaultRequestHeaders.UserAgent.ParseAdd("MuLinuxLauncher/1.0");
+        Http.DefaultRequestHeaders.UserAgent.ParseAdd($"MuLinuxLauncher/{UpdateService.CurrentVersion}");
     }
 
     public static async Task<VerificationResult> VerifyClientAsync(

@@ -24,7 +24,8 @@ public partial class MainWindow : Window
         (1280, 720, "1280 × 720 (HD 16:9)"),
         (1366, 768, "1366 × 768 (Widescreen)"),
         (1600, 900, "1600 × 900 (HD+ 16:9)"),
-        (1920, 1080, "1920 × 1080 (Full HD)")
+        (1920, 1080, "1920 × 1080 (Full HD)"),
+        (2560, 1440, "2560 × 1440 (QHD 16:9)")
     ];
 
     private readonly TcpBridgeService _bridge = new();
@@ -165,6 +166,7 @@ public partial class MainWindow : Window
 
             _lastSyncedUsername = initialUser;
             UsernameBox.Text = initialUser;
+            MinimizeOnLaunchCheck.IsChecked = _settings.MinimizeOnLaunch;
 
             SyncUiFromMuConfig();
             UpdateClientAvailabilityUi();
@@ -217,6 +219,7 @@ public partial class MainWindow : Window
         ResolutionCombo.IsEnabled = enabled;
         SoundSlider.IsEnabled = enabled;
         MusicSlider.IsEnabled = enabled;
+        MinimizeOnLaunchCheck.IsEnabled = enabled;
     }
 
     private async void OnWindowOpened(object? sender, EventArgs e)
@@ -234,6 +237,10 @@ public partial class MainWindow : Window
         if (string.IsNullOrEmpty(_clientDir) || !MuConfigService.IsValidClientDirectory(_clientDir))
         {
             await InstallClientAsync();
+        }
+        else if (ClientInstallService.NeedsClientUpdate(_clientDir, _latestManifest))
+        {
+            await InstallClientAsync(targetDirOverride: _clientDir, isClientUpdate: true);
         }
         else
         {
@@ -286,6 +293,9 @@ public partial class MainWindow : Window
             }
 
             PickClientDirBtn.IsVisible = false;
+            ToolTip.SetTip(
+                OpenFolderButton,
+                $"Abrir pasta do jogo:\n{_clientDir}\n(Botão direito para alterar pasta)");
             if (!preserveStatusText)
             {
                 ActionProgressBar.Value = 100;
@@ -298,6 +308,9 @@ public partial class MainWindow : Window
             SetPlayButtonText("INSTALAR CLIENTE", "BAIXA E CONFIGURA O MU LINUX", showCheckIcon: false);
             PickClientDirBtn.Content = "Já tenho o jogo (selecionar pasta)";
             PickClientDirBtn.IsVisible = true;
+            ToolTip.SetTip(
+                OpenFolderButton,
+                "Selecionar pasta do jogo (botão direito para mais opções)");
             if (!preserveStatusText)
             {
                 ActionProgressBar.Value = 0;
@@ -324,6 +337,7 @@ public partial class MainWindow : Window
         bool usernameChanged = !string.Equals(currentUser, _lastSyncedUsername, StringComparison.Ordinal);
 
         _settings.SavedUsername = currentUser;
+        _settings.MinimizeOnLaunch = MinimizeOnLaunchCheck.IsChecked == true;
 
         if (!string.IsNullOrWhiteSpace(_clientDir))
         {
@@ -488,6 +502,8 @@ public partial class MainWindow : Window
                 MuConfigService.SaveLauncherSettings(_settings);
             }
 
+            var releaseNotes = manifest.ReleaseNotes?.Trim();
+
             if (UpdateService.IsNewerVersion(manifest.Version))
             {
                 _availableUpdate = manifest;
@@ -495,13 +511,27 @@ public partial class MainWindow : Window
                 UpdateStatusText.Text = $"Nova versão disponível: v{manifest.Version}";
                 ApplyUpdateBtn.Content = $"Atualizar para v{manifest.Version}";
                 ApplyUpdateBtn.IsVisible = true;
+
+                var tip = !string.IsNullOrWhiteSpace(releaseNotes)
+                    ? $"Novidades da v{manifest.Version}:\n{releaseNotes}"
+                    : $"Clique para atualizar para a v{manifest.Version}";
+                ToolTip.SetTip(ApplyUpdateBtn, tip);
+                ToolTip.SetTip(UpdateStatusText, tip);
             }
             else
             {
                 _availableUpdate = null;
                 ApplyUpdateBtn.IsVisible = false;
+                ToolTip.SetTip(ApplyUpdateBtn, null);
                 SetDotColor(UpdateDot, "#38D97B");
                 UpdateStatusText.Text = $"GitHub ({_settings.GitHubOwner}): pronto";
+
+                if (!string.IsNullOrWhiteSpace(releaseNotes))
+                {
+                    var currentTip = $"Versão atual (v{UpdateService.CurrentVersion}):\n{releaseNotes}";
+                    ToolTip.SetTip(UpdateStatusText, currentTip);
+                    ToolTip.SetTip(VersionText, currentTip);
+                }
             }
         }
         catch
@@ -549,7 +579,7 @@ public partial class MainWindow : Window
         PersistAllSettings();
     }
 
-    private async Task InstallClientAsync()
+    private async Task InstallClientAsync(string? targetDirOverride = null, bool isClientUpdate = false)
     {
         if (_isBusy || _isGameRunning)
         {
@@ -563,18 +593,26 @@ public partial class MainWindow : Window
 
         PlayButton.IsEnabled = false;
         VerifyButton.IsEnabled = false;
-        SetPlayButtonText("INSTALANDO...", "BAIXANDO ARQUIVOS DO MU LINUX");
+        OpenFolderButton.IsEnabled = false;
+        SetPlayButtonText(
+            isClientUpdate ? "ATUALIZANDO..." : "INSTALANDO...",
+            isClientUpdate ? "ATUALIZANDO CLIENTE MU LINUX" : "BAIXANDO ARQUIVOS DO MU LINUX");
         ActionProgressBar.IsVisible = true;
         ActionProgressBar.Value = 0;
-        SetActionStatus("Preparando instalação automática do cliente...", "#F0C76E", "⬇");
+        SetActionStatus(
+            isClientUpdate ? "Atualizando cliente para a nova versão..." : "Preparando instalação automática do cliente...",
+            "#F0C76E",
+            "⬇");
 
-        PickClientDirBtn.Content = "Cancelar instalação";
+        PickClientDirBtn.Content = isClientUpdate ? "Cancelar atualização" : "Cancelar instalação";
         PickClientDirBtn.IsVisible = true;
         PickClientDirBtn.IsEnabled = true;
 
         try
         {
-            var targetDir = MuConfigService.GetDefaultClientInstallDirectory();
+            var targetDir = !string.IsNullOrWhiteSpace(targetDirOverride)
+                ? targetDirOverride
+                : MuConfigService.GetDefaultClientInstallDirectory();
             var progress = new Progress<ClientInstallProgress>(p =>
             {
                 ActionProgressBar.Value = p.Percent;
@@ -619,28 +657,57 @@ public partial class MainWindow : Window
             _isBusy = false;
             PlayButton.IsEnabled = true;
             VerifyButton.IsEnabled = true;
+            OpenFolderButton.IsEnabled = true;
             PickClientDirBtn.IsEnabled = true;
             UpdateClientAvailabilityUi(preserveStatusText: true);
         }
     }
 
-    private async void OnPickClientDirClick(object? sender, RoutedEventArgs e)
+    private async void OnOpenClientFolderClick(object? sender, RoutedEventArgs e)
     {
-        if (_installCts != null)
+        if (string.IsNullOrWhiteSpace(_clientDir) || !Directory.Exists(_clientDir))
         {
-            PickClientDirBtn.IsEnabled = false;
-            SetActionStatus("Cancelando instalação...", "#E5A93B", "!");
-            try
-            {
-                _installCts.Cancel();
-            }
-            catch
-            {
-                // ignore
-            }
+            await PickClientFolderAsync();
             return;
         }
 
+        try
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                Process.Start(new ProcessStartInfo("explorer.exe", $"\"{_clientDir}\"")
+                {
+                    UseShellExecute = true
+                });
+            }
+            else if (OperatingSystem.IsLinux())
+            {
+                Process.Start(new ProcessStartInfo("xdg-open", _clientDir)
+                {
+                    UseShellExecute = false
+                });
+            }
+            else
+            {
+                Process.Start(new ProcessStartInfo(_clientDir)
+                {
+                    UseShellExecute = true
+                });
+            }
+        }
+        catch (Exception ex)
+        {
+            SetActionStatus($"Não foi possível abrir a pasta: {ex.Message}", "#E88274", "✕");
+        }
+    }
+
+    private async void OnChangeClientDirMenuClick(object? sender, RoutedEventArgs e)
+    {
+        await PickClientFolderAsync();
+    }
+
+    private async Task PickClientFolderAsync()
+    {
         if (_isBusy || _isGameRunning)
         {
             return;
@@ -675,6 +742,26 @@ public partial class MainWindow : Window
                 SetActionStatus("Pasta inválida (faltam Main.exe/Main ou Data).", "#E88274", "✕");
             }
         }
+    }
+
+    private async void OnPickClientDirClick(object? sender, RoutedEventArgs e)
+    {
+        if (_installCts != null)
+        {
+            PickClientDirBtn.IsEnabled = false;
+            SetActionStatus("Cancelando instalação...", "#E5A93B", "!");
+            try
+            {
+                _installCts.Cancel();
+            }
+            catch
+            {
+                // ignore
+            }
+            return;
+        }
+
+        await PickClientFolderAsync();
     }
 
     private async Task<bool> RunVerificationOnlyAsync(bool checkUpdatesFirst, bool probeAfter)
@@ -815,6 +902,11 @@ public partial class MainWindow : Window
             SetPlayButtonText("EM EXECUÇÃO", "MU LINUX ESTÁ ABERTO");
             SetActionStatus("Mu Linux em execução", "#4CE08A", "▶");
 
+            if (_settings.MinimizeOnLaunch)
+            {
+                WindowState = WindowState.Minimized;
+            }
+
             _ = MonitorGameExitAsync(_gameProcess);
         }
         catch (Exception ex)
@@ -849,6 +941,11 @@ public partial class MainWindow : Window
 
             _muConfig = MuConfigService.LoadMuConfig(_clientDir, _settings.ProfileName);
             SyncUiFromMuConfig();
+
+            if (WindowState == WindowState.Minimized)
+            {
+                WindowState = WindowState.Normal;
+            }
         });
     }
 
@@ -863,6 +960,7 @@ public partial class MainWindow : Window
         ApplyUpdateBtn.IsEnabled = false;
         PlayButton.IsEnabled = false;
         VerifyButton.IsEnabled = false;
+        OpenFolderButton.IsEnabled = false;
         SetPlayButtonText("ATUALIZANDO...", $"BAIXANDO LAUNCHER v{_availableUpdate.Version}");
         ActionProgressBar.IsVisible = true;
         ActionProgressBar.Value = 0;
@@ -871,7 +969,10 @@ public partial class MainWindow : Window
         try
         {
             var progress = new Progress<int>(p => ActionProgressBar.Value = p);
-            var (ok, message) = await UpdateService.DownloadAndApplySelfUpdateAsync(_availableUpdate, progress);
+            var (ok, message) = await UpdateService.DownloadAndApplySelfUpdateAsync(
+                _availableUpdate,
+                progress,
+                beforeRelaunch: () => Dispatcher.UIThread.Invoke(Program.ReleaseSingleInstanceLock));
             SetActionStatus(message, ok ? "#4CE08A" : "#E88274", ok ? "✓" : "✕");
             if (ok)
             {
@@ -883,6 +984,7 @@ public partial class MainWindow : Window
                 ApplyUpdateBtn.IsEnabled = true;
                 PlayButton.IsEnabled = true;
                 VerifyButton.IsEnabled = true;
+                OpenFolderButton.IsEnabled = true;
                 _isBusy = false;
                 UpdateClientAvailabilityUi(preserveStatusText: true);
             }
@@ -893,6 +995,7 @@ public partial class MainWindow : Window
             ApplyUpdateBtn.IsEnabled = true;
             PlayButton.IsEnabled = true;
             VerifyButton.IsEnabled = true;
+            OpenFolderButton.IsEnabled = true;
             _isBusy = false;
             UpdateClientAvailabilityUi(preserveStatusText: true);
         }

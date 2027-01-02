@@ -2,8 +2,11 @@ using System;
 using System.Formats.Tar;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Net.Http;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using MuLinuxLauncher.Models;
@@ -12,6 +15,10 @@ namespace MuLinuxLauncher.Services;
 
 public static class ClientInstallService
 {
+    private const string DefaultClientVersion = "1.51.0";
+    private const string DefaultDataTag = "1dca1ec64c46e125";
+    private const string DefaultAudioTag = "s6";
+
     private static readonly string GitHubBase = string.Concat("https://", "github.com/");
 
     private static readonly string DefaultWindowsZipUrl =
@@ -37,7 +44,181 @@ public static class ClientInstallService
 
     static ClientInstallService()
     {
-        Http.DefaultRequestHeaders.UserAgent.ParseAdd("MuLinuxLauncher/1.1");
+        Http.DefaultRequestHeaders.UserAgent.ParseAdd($"MuLinuxLauncher/{UpdateService.CurrentVersion}");
+    }
+
+    private static string ResolveRuntimeUrl(RemoteManifest? manifest)
+    {
+        bool isWin = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
+        return isWin
+            ? (!string.IsNullOrWhiteSpace(manifest?.ClientWindowsZipUrl) ? manifest!.ClientWindowsZipUrl!.Trim() : DefaultWindowsZipUrl)
+            : (!string.IsNullOrWhiteSpace(manifest?.ClientLinuxZipUrl) ? manifest!.ClientLinuxZipUrl!.Trim() : DefaultLinuxZipUrl);
+    }
+
+    private static string ResolveDataUrl(RemoteManifest? manifest) =>
+        !string.IsNullOrWhiteSpace(manifest?.ClientDataTarGzUrl)
+            ? manifest!.ClientDataTarGzUrl!.Trim()
+            : DefaultDataTarGzUrl;
+
+    private static string? ResolveAudioUrl(RemoteManifest? manifest) =>
+        manifest != null && manifest.ClientAudioZipUrl == ""
+            ? null
+            : (!string.IsNullOrWhiteSpace(manifest?.ClientAudioZipUrl) ? manifest!.ClientAudioZipUrl!.Trim() : DefaultAudioZipUrl);
+
+    private static string SanitizeTag(string value)
+    {
+        var sb = new StringBuilder(value.Length);
+        foreach (var ch in value.Trim())
+        {
+            if (char.IsLetterOrDigit(ch) || ch is '.' or '-' or '_')
+            {
+                sb.Append(ch);
+            }
+        }
+
+        return sb.ToString();
+    }
+
+    private static string ShortUrlHash(string url)
+    {
+        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(url.Trim()));
+        return Convert.ToHexString(bytes).ToLowerInvariant()[..12];
+    }
+
+    private static string ResolveRuntimeTag(RemoteManifest? manifest)
+    {
+        if (!string.IsNullOrWhiteSpace(manifest?.ClientVersion))
+        {
+            var clean = SanitizeTag(manifest.ClientVersion.TrimStart('v', 'V'));
+            if (!string.IsNullOrEmpty(clean))
+            {
+                return clean;
+            }
+        }
+
+        return DefaultClientVersion;
+    }
+
+    private static string ResolveDataTag(RemoteManifest? manifest, string dataUrl)
+    {
+        if (!string.IsNullOrWhiteSpace(manifest?.ClientDataVersion))
+        {
+            var clean = SanitizeTag(manifest.ClientDataVersion);
+            if (!string.IsNullOrEmpty(clean))
+            {
+                return clean;
+            }
+        }
+
+        if (string.Equals(dataUrl, DefaultDataTarGzUrl, StringComparison.OrdinalIgnoreCase))
+        {
+            return DefaultDataTag;
+        }
+
+        var fileName = Path.GetFileName(dataUrl.Split('?')[0]);
+        const string prefix = "MuMain-data-";
+        const string suffix = ".tar.gz";
+        if (fileName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) &&
+            fileName.EndsWith(suffix, StringComparison.OrdinalIgnoreCase) &&
+            fileName.Length > prefix.Length + suffix.Length)
+        {
+            var extracted = SanitizeTag(fileName[prefix.Length..^suffix.Length]);
+            if (!string.IsNullOrEmpty(extracted))
+            {
+                return extracted;
+            }
+        }
+
+        return ShortUrlHash(dataUrl);
+    }
+
+    private static string ResolveAudioTag(RemoteManifest? manifest, string audioUrl)
+    {
+        if (!string.IsNullOrWhiteSpace(manifest?.ClientAudioVersion))
+        {
+            var clean = SanitizeTag(manifest.ClientAudioVersion);
+            if (!string.IsNullOrEmpty(clean))
+            {
+                return clean;
+            }
+        }
+
+        if (string.Equals(audioUrl, DefaultAudioZipUrl, StringComparison.OrdinalIgnoreCase) ||
+            audioUrl.EndsWith("/MuClient-audio-s6.zip", StringComparison.OrdinalIgnoreCase))
+        {
+            return DefaultAudioTag;
+        }
+
+        return ShortUrlHash(audioUrl);
+    }
+
+    public static bool NeedsClientUpdate(string? clientDir, RemoteManifest? manifest)
+    {
+        if (string.IsNullOrWhiteSpace(clientDir) || manifest == null || !Directory.Exists(clientDir))
+        {
+            return false;
+        }
+
+        var fullTarget = Path.GetFullPath(clientDir);
+
+        // Só atualiza automaticamente instalações gerenciadas (que possuem marcador anterior)
+        var runtimeTag = ResolveRuntimeTag(manifest);
+        var expectedRuntimeMarker = Path.Combine(fullTarget, $".installed-runtime-{runtimeTag}.ok");
+        if (HasAnyMarker(fullTarget, ".installed-runtime-*.ok") && !File.Exists(expectedRuntimeMarker))
+        {
+            return true;
+        }
+
+        var dataUrl = ResolveDataUrl(manifest);
+        var dataTag = ResolveDataTag(manifest, dataUrl);
+        var expectedDataMarker = Path.Combine(fullTarget, $".installed-data-{dataTag}.ok");
+        if (HasAnyMarker(fullTarget, ".installed-data-*.ok") && !File.Exists(expectedDataMarker))
+        {
+            return true;
+        }
+
+        var audioUrl = ResolveAudioUrl(manifest);
+        if (!string.IsNullOrWhiteSpace(audioUrl))
+        {
+            var audioTag = ResolveAudioTag(manifest, audioUrl);
+            var expectedAudioMarker = Path.Combine(fullTarget, $".installed-audio-{audioTag}.ok");
+            if (HasAnyMarker(fullTarget, ".installed-audio-*.ok") && !File.Exists(expectedAudioMarker))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool HasAnyMarker(string dir, string pattern)
+    {
+        try
+        {
+            return Directory.EnumerateFiles(dir, pattern).Any();
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static void CleanupOldMarkers(string dir, string pattern, string keepMarkerPath)
+    {
+        try
+        {
+            foreach (var file in Directory.EnumerateFiles(dir, pattern))
+            {
+                if (!string.Equals(Path.GetFullPath(file), Path.GetFullPath(keepMarkerPath), StringComparison.OrdinalIgnoreCase))
+                {
+                    TryDeleteFile(file);
+                }
+            }
+        }
+        catch
+        {
+            // ignore
+        }
     }
 
     public static async Task<ClientInstallResult> InstallClientAsync(
@@ -54,21 +235,17 @@ public static class ClientInstallService
         Directory.CreateDirectory(tmpDir);
 
         bool isWin = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
-        string runtimeUrl = isWin
-            ? (!string.IsNullOrWhiteSpace(manifest?.ClientWindowsZipUrl) ? manifest!.ClientWindowsZipUrl!.Trim() : DefaultWindowsZipUrl)
-            : (!string.IsNullOrWhiteSpace(manifest?.ClientLinuxZipUrl) ? manifest!.ClientLinuxZipUrl!.Trim() : DefaultLinuxZipUrl);
+        string runtimeUrl = ResolveRuntimeUrl(manifest);
+        string dataUrl = ResolveDataUrl(manifest);
+        string? audioUrl = ResolveAudioUrl(manifest);
 
-        string dataUrl = !string.IsNullOrWhiteSpace(manifest?.ClientDataTarGzUrl)
-            ? manifest!.ClientDataTarGzUrl!.Trim()
-            : DefaultDataTarGzUrl;
+        var runtimeTag = ResolveRuntimeTag(manifest);
+        var dataTag = ResolveDataTag(manifest, dataUrl);
+        var audioTag = !string.IsNullOrWhiteSpace(audioUrl) ? ResolveAudioTag(manifest, audioUrl) : DefaultAudioTag;
 
-        string? audioUrl = manifest != null && manifest.ClientAudioZipUrl == ""
-            ? null
-            : (!string.IsNullOrWhiteSpace(manifest?.ClientAudioZipUrl) ? manifest!.ClientAudioZipUrl!.Trim() : DefaultAudioZipUrl);
-
-        var runtimeMarker = Path.Combine(fullTarget, ".installed-runtime-1.51.0.ok");
-        var dataMarker = Path.Combine(fullTarget, ".installed-data-1dca1ec64c46e125.ok");
-        var audioMarker = Path.Combine(fullTarget, ".installed-audio-s6.ok");
+        var runtimeMarker = Path.Combine(fullTarget, $".installed-runtime-{runtimeTag}.ok");
+        var dataMarker = Path.Combine(fullTarget, $".installed-data-{dataTag}.ok");
+        var audioMarker = Path.Combine(fullTarget, $".installed-audio-{audioTag}.ok");
 
         void Report(int pct, string msg) =>
             progress?.Report(new ClientInstallProgress(Math.Clamp(pct, 0, 100), msg));
@@ -84,7 +261,7 @@ public static class ClientInstallService
                 await DownloadFileAsync(
                     runtimeUrl,
                     runtimeZip,
-                    stageLabel: isWin ? "Etapa 1/3: Baixando cliente Windows" : "Etapa 1/3: Baixando cliente Linux",
+                    stageLabel: isWin ? $"Etapa 1/3: Baixando cliente Windows v{runtimeTag}" : $"Etapa 1/3: Baixando cliente Linux v{runtimeTag}",
                     startPct: 0,
                     endPct: 7,
                     progress,
@@ -101,10 +278,11 @@ public static class ClientInstallService
 
                 TryDeleteFile(runtimeZip);
                 await File.WriteAllTextAsync(runtimeMarker, DateTimeOffset.UtcNow.ToString("O"), ct).ConfigureAwait(false);
+                CleanupOldMarkers(fullTarget, ".installed-runtime-*.ok", runtimeMarker);
             }
             else
             {
-                Report(10, "Etapa 1/3: Binários do cliente já instalados.");
+                Report(10, $"Etapa 1/3: Binários do cliente v{runtimeTag} já instalados.");
             }
 
             // Stage 2: Base game Data + fonts (~459 MB) -> 10..66%
@@ -132,6 +310,7 @@ public static class ClientInstallService
 
                 TryDeleteFile(dataArchive);
                 await File.WriteAllTextAsync(dataMarker, DateTimeOffset.UtcNow.ToString("O"), ct).ConfigureAwait(false);
+                CleanupOldMarkers(fullTarget, ".installed-data-*.ok", dataMarker);
             }
             else
             {
@@ -165,6 +344,7 @@ public static class ClientInstallService
 
                 TryDeleteFile(audioZip);
                 await File.WriteAllTextAsync(audioMarker, DateTimeOffset.UtcNow.ToString("O"), ct).ConfigureAwait(false);
+                CleanupOldMarkers(fullTarget, ".installed-audio-*.ok", audioMarker);
             }
             else
             {
@@ -233,45 +413,59 @@ public static class ClientInstallService
 
         progress?.Report(new ClientInstallProgress(startPct, $"{stageLabel}..."));
 
-        using var response = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
-        response.EnsureSuccessStatusCode();
-
-        var totalBytes = response.Content.Headers.ContentLength ?? -1L;
-        await using (var src = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false))
-        await using (var dst = new FileStream(partPath, FileMode.Create, FileAccess.Write, FileShare.None, 131072, useAsync: true))
+        try
         {
-            var buffer = new byte[131072];
+            using var response = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
+            response.EnsureSuccessStatusCode();
+
+            var totalBytes = response.Content.Headers.ContentLength ?? -1L;
             long received = 0;
-            int read;
-            var lastReportTick = Environment.TickCount64;
 
-            while ((read = await src.ReadAsync(buffer.AsMemory(0, buffer.Length), ct).ConfigureAwait(false)) > 0)
+            await using (var src = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false))
+            await using (var dst = new FileStream(partPath, FileMode.Create, FileAccess.Write, FileShare.None, 131072, useAsync: true))
             {
-                await dst.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
-                received += read;
+                var buffer = new byte[131072];
+                int read;
+                var lastReportTick = Environment.TickCount64;
 
-                var now = Environment.TickCount64;
-                if (now - lastReportTick >= 150)
+                while ((read = await src.ReadAsync(buffer.AsMemory(0, buffer.Length), ct).ConfigureAwait(false)) > 0)
                 {
-                    lastReportTick = now;
-                    var recvMb = received / (1024.0 * 1024.0);
-                    if (totalBytes > 0)
+                    await dst.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
+                    received += read;
+
+                    var now = Environment.TickCount64;
+                    if (now - lastReportTick >= 150)
                     {
-                        var totalMb = totalBytes / (1024.0 * 1024.0);
-                        var ratio = Math.Clamp((double)received / totalBytes, 0.0, 1.0);
-                        var pct = startPct + (int)Math.Round(ratio * (endPct - startPct));
-                        progress?.Report(new ClientInstallProgress(pct, $"{stageLabel} ({recvMb:F1} / {totalMb:F1} MB)..."));
-                    }
-                    else
-                    {
-                        progress?.Report(new ClientInstallProgress(startPct, $"{stageLabel} ({recvMb:F1} MB)..."));
+                        lastReportTick = now;
+                        var recvMb = received / (1024.0 * 1024.0);
+                        if (totalBytes > 0)
+                        {
+                            var totalMb = totalBytes / (1024.0 * 1024.0);
+                            var ratio = Math.Clamp((double)received / totalBytes, 0.0, 1.0);
+                            var pct = startPct + (int)Math.Round(ratio * (endPct - startPct));
+                            progress?.Report(new ClientInstallProgress(pct, $"{stageLabel} ({recvMb:F1} / {totalMb:F1} MB)..."));
+                        }
+                        else
+                        {
+                            progress?.Report(new ClientInstallProgress(startPct, $"{stageLabel} ({recvMb:F1} MB)..."));
+                        }
                     }
                 }
             }
-        }
 
-        File.Move(partPath, destinationPath, overwrite: true);
-        progress?.Report(new ClientInstallProgress(endPct, $"{stageLabel} concluído."));
+            if (received <= 0 || (totalBytes > 0 && received != totalBytes))
+            {
+                throw new IOException($"Download incompleto ({received} / {totalBytes} bytes).");
+            }
+
+            File.Move(partPath, destinationPath, overwrite: true);
+            progress?.Report(new ClientInstallProgress(endPct, $"{stageLabel} concluído."));
+        }
+        catch
+        {
+            TryDeleteFile(partPath);
+            throw;
+        }
     }
 
     private static async Task ExtractZipAsync(
