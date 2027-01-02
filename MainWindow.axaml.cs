@@ -131,11 +131,13 @@ public partial class MainWindow : Window
         dot.BoxShadow = default;
     }
 
-    private void SetPlayButtonText(string title, string subtitle, bool showCheckIcon = false)
+    private void SetPlayButtonText(string title, string subtitle, bool showCheckIcon = false, bool showUpdateIcon = false)
     {
         PlayTitleText.Text = title;
         PlaySubtitleText.Text = subtitle;
-        PlayCheckIcon.IsVisible = showCheckIcon;
+        PlayCheckIcon.IsVisible = showCheckIcon && !showUpdateIcon;
+        PlayUpdateIcon.IsVisible = showUpdateIcon;
+        PlayTriangleIcon.IsVisible = !showUpdateIcon;
     }
 
     private void SetActionStatus(string text, string colorHex, string icon = "✓")
@@ -281,6 +283,28 @@ public partial class MainWindow : Window
     private void UpdateClientAvailabilityUi(bool preserveStatusText = false)
     {
         bool valid = !string.IsNullOrEmpty(_clientDir) && MuConfigService.IsValidClientDirectory(_clientDir);
+
+        if (_availableUpdate != null)
+        {
+            SetPlayButtonText(
+                $"ATUALIZAR v{_availableUpdate.Version}",
+                "NOVA VERSÃO DO LAUNCHER • CLIQUE PARA BAIXAR",
+                showUpdateIcon: true);
+            PickClientDirBtn.IsVisible = false;
+            ToolTip.SetTip(
+                OpenFolderButton,
+                valid
+                    ? $"Abrir pasta do jogo:\n{_clientDir}\n(Botão direito para alterar pasta)"
+                    : "Selecionar pasta do jogo (botão direito para mais opções)");
+            if (!preserveStatusText)
+            {
+                ActionProgressBar.Value = 100;
+                SetActionStatus($"Nova versão v{_availableUpdate.Version} disponível", "#F0C76E", "⬇");
+            }
+
+            return;
+        }
+
         if (valid)
         {
             if (_isClientVerified)
@@ -509,20 +533,22 @@ public partial class MainWindow : Window
                 _availableUpdate = manifest;
                 SetDotColor(UpdateDot, "#F0C76E");
                 UpdateStatusText.Text = $"Nova versão disponível: v{manifest.Version}";
-                ApplyUpdateBtn.Content = $"Atualizar para v{manifest.Version}";
-                ApplyUpdateBtn.IsVisible = true;
 
                 var tip = !string.IsNullOrWhiteSpace(releaseNotes)
                     ? $"Novidades da v{manifest.Version}:\n{releaseNotes}"
                     : $"Clique para atualizar para a v{manifest.Version}";
-                ToolTip.SetTip(ApplyUpdateBtn, tip);
+                ToolTip.SetTip(PlayButton, tip);
                 ToolTip.SetTip(UpdateStatusText, tip);
+
+                if (!_isBusy && !_isGameRunning)
+                {
+                    UpdateClientAvailabilityUi(preserveStatusText: true);
+                }
             }
             else
             {
                 _availableUpdate = null;
-                ApplyUpdateBtn.IsVisible = false;
-                ToolTip.SetTip(ApplyUpdateBtn, null);
+                ToolTip.SetTip(PlayButton, null);
                 SetDotColor(UpdateDot, "#38D97B");
                 UpdateStatusText.Text = $"GitHub ({_settings.GitHubOwner}): pronto";
 
@@ -531,6 +557,11 @@ public partial class MainWindow : Window
                     var currentTip = $"Versão atual (v{UpdateService.CurrentVersion}):\n{releaseNotes}";
                     ToolTip.SetTip(UpdateStatusText, currentTip);
                     ToolTip.SetTip(VersionText, currentTip);
+                }
+
+                if (!_isBusy && !_isGameRunning)
+                {
+                    UpdateClientAvailabilityUi(preserveStatusText: true);
                 }
             }
         }
@@ -839,6 +870,12 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (_availableUpdate != null)
+        {
+            await ApplyLauncherUpdateAsync();
+            return;
+        }
+
         if (string.IsNullOrWhiteSpace(_clientDir) || !MuConfigService.IsValidClientDirectory(_clientDir))
         {
             await InstallClientAsync();
@@ -949,7 +986,7 @@ public partial class MainWindow : Window
         });
     }
 
-    private async void OnApplyUpdateClick(object? sender, RoutedEventArgs e)
+    private async Task ApplyLauncherUpdateAsync()
     {
         if (_availableUpdate == null || _isBusy || _isGameRunning)
         {
@@ -957,11 +994,10 @@ public partial class MainWindow : Window
         }
 
         _isBusy = true;
-        ApplyUpdateBtn.IsEnabled = false;
         PlayButton.IsEnabled = false;
         VerifyButton.IsEnabled = false;
         OpenFolderButton.IsEnabled = false;
-        SetPlayButtonText("ATUALIZANDO...", $"BAIXANDO LAUNCHER v{_availableUpdate.Version}");
+        SetPlayButtonText("ATUALIZANDO...", $"BAIXANDO LAUNCHER v{_availableUpdate.Version}", showUpdateIcon: true);
         ActionProgressBar.IsVisible = true;
         ActionProgressBar.Value = 0;
         SetActionStatus($"Baixando v{_availableUpdate.Version}...", "#F0C76E", "⬇");
@@ -981,7 +1017,6 @@ public partial class MainWindow : Window
             }
             else
             {
-                ApplyUpdateBtn.IsEnabled = true;
                 PlayButton.IsEnabled = true;
                 VerifyButton.IsEnabled = true;
                 OpenFolderButton.IsEnabled = true;
@@ -992,7 +1027,6 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             SetActionStatus($"Falha no update: {ex.Message}", "#E88274", "✕");
-            ApplyUpdateBtn.IsEnabled = true;
             PlayButton.IsEnabled = true;
             VerifyButton.IsEnabled = true;
             OpenFolderButton.IsEnabled = true;

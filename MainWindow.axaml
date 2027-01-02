@@ -623,7 +623,7 @@
                                 Spacing="14"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center">
-                      <!-- Check-Shield + Play Icon Pair -->
+                      <!-- Check-Shield + Play / Update Icon Pair -->
                       <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                         <Path x:Name="PlayCheckIcon"
                               Data="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4M11,16.5L6.5,12L7.91,10.59L11,13.67L16.59,8.09L18,9.5L11,16.5Z"
@@ -632,7 +632,20 @@
                               Height="22"
                               Stretch="Uniform"
                               VerticalAlignment="Center" />
-                        <Path Data="M8,5.14V19.14L19,12.14L8,5.14Z"
+                        <Path x:Name="PlayUpdateIcon"
+                              IsVisible="False"
+                              Data="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z"
+                              Fill="#FFF8E2"
+                              Width="22"
+                              Height="22"
+                              Stretch="Uniform"
+                              VerticalAlignment="Center">
+                          <Path.Effect>
+                            <DropShadowEffect Color="#000000" BlurRadius="6" OffsetY="1" Opacity="0.6" />
+                          </Path.Effect>
+                        </Path>
+                        <Path x:Name="PlayTriangleIcon"
+                              Data="M8,5.14V19.14L19,12.14L8,5.14Z"
                               Fill="#FFF8E2"
                               Width="20"
                               Height="22"
@@ -726,17 +739,7 @@
                     </StackPanel>
                   </Grid>
 
-                  <!-- Contextual Update / Folder Selection Buttons -->
-                  <Button x:Name="ApplyUpdateBtn"
-                          IsVisible="False"
-                          Content="Baixar Nova Versão"
-                          Classes="utilBtn"
-                          HorizontalAlignment="Stretch"
-                          HorizontalContentAlignment="Center"
-                          BorderBrush="#E8BA5A"
-                          Foreground="#FCE2A6"
-                          Click="OnApplyUpdateClick" />
-
+                  <!-- Contextual Folder Selection Button (only when client is not installed) -->
                   <Button x:Name="PickClientDirBtn"
                           IsVisible="False"
                           Content="Já tenho o jogo (selecionar pasta)"
@@ -796,7 +799,7 @@
           <!-- Right: Runtime + Version -->
           <TextBlock x:Name="VersionText"
                      Grid.Column="2"
-                     Text="AppImage v1.3.2"
+                     Text="AppImage v1.3.3"
                      FontSize="11.5"
                      FontWeight="SemiBold"
                      Foreground="#A7946B"
