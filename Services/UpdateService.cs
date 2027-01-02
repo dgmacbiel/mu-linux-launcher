@@ -7,6 +7,7 @@ using System.Net.Http.Headers;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -283,32 +284,37 @@ public sealed class UpdateService
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             {
                 var scriptPath = Path.Combine(Path.GetTempPath(), $"mulinux_update_{Environment.ProcessId}.cmd");
-                var script = $"""
+                const string script = """
 @echo off
+chcp 65001 >nul
 setlocal
-set "SRC={tempPath}"
-set "DST={targetPath}"
 set /a retries=0
 :wait_loop
 timeout /t 1 /nobreak >nul
-move /y "%SRC%" "%DST%" >nul 2>&1
+move /y "%MULINUX_UPDATE_SRC%" "%MULINUX_UPDATE_DST%" >nul 2>&1
 if %errorlevel%==0 goto launch
 set /a retries+=1
 if %retries% LSS 20 goto wait_loop
 exit /b 1
 :launch
-start "" "%DST%" --restarting
-del "%~f0"
+set "MULINUX_UPDATE_SRC="
+start "" "%MULINUX_UPDATE_DST%" --restarting
+del /f /q "%~f0" >nul 2>&1
 """;
-                File.WriteAllText(scriptPath, script);
+                File.WriteAllText(scriptPath, script, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
                 beforeRelaunch?.Invoke();
-                Process.Start(new ProcessStartInfo
+
+                var psi = new ProcessStartInfo
                 {
                     FileName = "cmd.exe",
-                    Arguments = $"/c \"{scriptPath}\"",
+                    Arguments = $"/d /c \"{scriptPath}\"",
                     CreateNoWindow = true,
                     UseShellExecute = false
-                });
+                };
+                psi.Environment["MULINUX_UPDATE_SRC"] = tempPath;
+                psi.Environment["MULINUX_UPDATE_DST"] = targetPath;
+
+                Process.Start(psi);
                 return (true, "Atualização baixada! Reiniciando launcher...");
             }
             else
@@ -322,12 +328,47 @@ del "%~f0"
                 File.Move(tempPath, targetPath, overwrite: true);
                 beforeRelaunch?.Invoke();
 
-                Process.Start(new ProcessStartInfo
+                var appDir = Environment.GetEnvironmentVariable("APPDIR");
+                var owd = Environment.GetEnvironmentVariable("OWD");
+                var workingDir = !string.IsNullOrEmpty(owd) && Directory.Exists(owd)
+                    ? owd
+                    : (Path.GetDirectoryName(targetPath) ?? Environment.CurrentDirectory);
+
+                var psi = new ProcessStartInfo
                 {
                     FileName = targetPath,
                     Arguments = "--restarting",
+                    WorkingDirectory = workingDir,
                     UseShellExecute = false
-                });
+                };
+
+                // Limpa variáveis herdadas do mount FUSE do AppImage antigo
+                foreach (var key in new[] { "APPIMAGE", "APPDIR", "ARGV0", "OWD" })
+                {
+                    psi.Environment.Remove(key);
+                }
+
+                if (!string.IsNullOrEmpty(appDir) &&
+                    psi.Environment.TryGetValue("LD_LIBRARY_PATH", out var ldPath) &&
+                    !string.IsNullOrEmpty(ldPath))
+                {
+                    var normalizedAppDir = appDir.TrimEnd('/');
+                    var remaining = ldPath
+                        .Split(':', StringSplitOptions.RemoveEmptyEntries)
+                        .Where(p => !p.StartsWith(normalizedAppDir, StringComparison.Ordinal))
+                        .ToArray();
+
+                    if (remaining.Length == 0)
+                    {
+                        psi.Environment.Remove("LD_LIBRARY_PATH");
+                    }
+                    else
+                    {
+                        psi.Environment["LD_LIBRARY_PATH"] = string.Join(':', remaining);
+                    }
+                }
+
+                Process.Start(psi);
                 return (true, "Atualização aplicada! Reiniciando launcher...");
             }
         }
