@@ -218,7 +218,7 @@
 
       <!-- ROW 1: HERO BANNER WITH MU SEASON 6 ARTWORK -->
       <Grid Grid.Row="1" ClipToBounds="True">
-        <Image Source="/Assets/banner.png" Stretch="UniformToFill" />
+        <Image Source="/Assets/banner.png" Stretch="UniformToFill" VerticalAlignment="Top" />
 
         <!-- Dark atmospheric vignette & bottom blend into control deck -->
         <Border IsHitTestVisible="False">
