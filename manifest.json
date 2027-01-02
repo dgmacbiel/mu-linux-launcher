@@ -1,19 +1,19 @@
 {
-  "version": "1.3.4",
+  "version": "1.3.5",
   "remoteHost": "vf35momn.free.tryportwarp.cc",
   "remoteConnectPort": 15685,
   "remoteGamePort": 13046,
   "statusApiUrl": "https://g-eduardo.tail2167aa.ts.net/mu-api/status",
-  "windowsDownloadUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/latest/download/MuLinux-win-x64.exe",
-  "linuxAppImageDownloadUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/latest/download/MuLinux-x86_64.AppImage",
-  "linuxBinaryDownloadUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/latest/download/MuLinux-linux-x64",
-  "windowsSha256": "f53de7a3d0c3d166e28d043ee243a0e434b01f3dc6395abd259de4885ef36b56",
-  "linuxAppImageSha256": "1a1d560f4195bd36b2931b3dfc258eff0d5529c96e01ae14a374a80e663ebc75",
-  "linuxBinarySha256": "ad992e85355bf9e23d5f1643dffa56a803a3029950c4ea7c6d632c8020bd2d36",
+  "windowsDownloadUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/download/v1.3.5/MuLinux-win-x64.exe",
+  "linuxAppImageDownloadUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/download/v1.3.5/MuLinux-x86_64.AppImage",
+  "linuxBinaryDownloadUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/download/v1.3.5/MuLinux-linux-x64",
+  "windowsSha256": "c7a60d65aa982042c404494396d6c39579293851b479895740876a71316456f5",
+  "linuxAppImageSha256": "c0a5be1f1e33a5c8be4cffaf59b2aa0a6c149c1aa8442f0748b96058d51927fc",
+  "linuxBinarySha256": "38a05b473d4860152aa2c935ad545dc5bc6c2a30ef1e17e5df21f832f5b8ca03",
   "clientVersion": "1.51.0",
   "clientWindowsZipUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/download/client-v1.51.0/MuClient-win-x64-v1.51.0.zip",
   "clientLinuxZipUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/download/client-v1.51.0/MuClient-linux-x64-v1.51.0.zip",
   "clientDataTarGzUrl": "https://github.com/Mutizens/MuMain/releases/download/data-1dca1ec64c46e125/MuMain-data-1dca1ec64c46e125.tar.gz",
   "clientAudioZipUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/download/client-v1.51.0/MuClient-audio-s6.zip",
-  "releaseNotes": "v1.3.4: Banner recalibrado (284px) na proporcao nativa sem cortes, janela 940x648, cards alinhados no topo e protecao SHA-256 no auto-update."
+  "releaseNotes": "v1.3.5: Correcao de caminhos com acento no auto-update Windows, limpeza de ambiente ao relancar AppImage e URLs versionadas no manifest.json."
 }
