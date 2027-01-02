@@ -1,5 +1,5 @@
 {
-  "version": "1.3.1",
+  "version": "1.3.2",
   "remoteHost": "vf35momn.free.tryportwarp.cc",
   "remoteConnectPort": 15685,
   "remoteGamePort": 13046,
@@ -7,10 +7,13 @@
   "windowsDownloadUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/latest/download/MuLinux-win-x64.exe",
   "linuxAppImageDownloadUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/latest/download/MuLinux-x86_64.AppImage",
   "linuxBinaryDownloadUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/latest/download/MuLinux-linux-x64",
+  "windowsSha256": "ca2c730a6a207cd37246640d4350f701b0d6787c6368a470352acf8056c63ec4",
+  "linuxAppImageSha256": "37c17f64f6b5f14d547e5e38758661924a59c823ceb736b8b3325ac348a13631",
+  "linuxBinarySha256": "56126ac3ea2720deedcd7b7e954a9cd8fb139ee7797cfc000fc7289685544d58",
   "clientVersion": "1.51.0",
   "clientWindowsZipUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/download/client-v1.51.0/MuClient-win-x64-v1.51.0.zip",
   "clientLinuxZipUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/download/client-v1.51.0/MuClient-linux-x64-v1.51.0.zip",
   "clientDataTarGzUrl": "https://github.com/Mutizens/MuMain/releases/download/data-1dca1ec64c46e125/MuMain-data-1dca1ec64c46e125.tar.gz",
   "clientAudioZipUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/download/client-v1.51.0/MuClient-audio-s6.zip",
-  "releaseNotes": "v1.3.1: Verificacao de atualizacoes via GitHub Contents API com cabecalhos no-cache (evita atraso de 5 min do CDN) e fallback automatico para raw.githubusercontent.com."
+  "releaseNotes": "v1.3.2: Auto-update com validacao SHA-256 e retry, instancia unica (Mutex global), resolucao QHD (2560x1440), opcao de minimizar ao iniciar, botao abrir/trocar pasta do cliente e correcao do layout do botao de atualizacao dentro do card."
 }
