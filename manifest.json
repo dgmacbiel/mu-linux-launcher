@@ -1,5 +1,5 @@
 {
-  "version": "1.3.3",
+  "version": "1.3.4",
   "remoteHost": "vf35momn.free.tryportwarp.cc",
   "remoteConnectPort": 15685,
   "remoteGamePort": 13046,
@@ -7,13 +7,13 @@
   "windowsDownloadUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/latest/download/MuLinux-win-x64.exe",
   "linuxAppImageDownloadUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/latest/download/MuLinux-x86_64.AppImage",
   "linuxBinaryDownloadUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/latest/download/MuLinux-linux-x64",
-  "windowsSha256": "4e9c6d5957f9fe2cfecad193f512cd38adf42ab6c4e5c6690ce0a974e345880f",
-  "linuxAppImageSha256": "a7fe11544cc499b50aa05101ab524daa592b3b1b474073a3fa75cb6f5d3326d1",
-  "linuxBinarySha256": "e0a04208b47777a036aba3e9032afb31142e19a87cde6281862297fffbbc7031",
+  "windowsSha256": "f53de7a3d0c3d166e28d043ee243a0e434b01f3dc6395abd259de4885ef36b56",
+  "linuxAppImageSha256": "1a1d560f4195bd36b2931b3dfc258eff0d5529c96e01ae14a374a80e663ebc75",
+  "linuxBinarySha256": "ad992e85355bf9e23d5f1643dffa56a803a3029950c4ea7c6d632c8020bd2d36",
   "clientVersion": "1.51.0",
   "clientWindowsZipUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/download/client-v1.51.0/MuClient-win-x64-v1.51.0.zip",
   "clientLinuxZipUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/download/client-v1.51.0/MuClient-linux-x64-v1.51.0.zip",
   "clientDataTarGzUrl": "https://github.com/Mutizens/MuMain/releases/download/data-1dca1ec64c46e125/MuMain-data-1dca1ec64c46e125.tar.gz",
   "clientAudioZipUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/download/client-v1.51.0/MuClient-audio-s6.zip",
-  "releaseNotes": "v1.3.3: Botao principal unificado - quando ha atualizacao do launcher disponivel, o proprio botao Jogar exibe ATUALIZAR com icone de download e notas da versao, removendo o botao secundario extra do card."
+  "releaseNotes": "v1.3.4: Banner recalibrado (284px) na proporcao nativa sem cortes, janela 940x648, cards alinhados no topo e protecao SHA-256 no auto-update."
 }
