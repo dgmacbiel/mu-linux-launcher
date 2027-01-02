@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
@@ -19,11 +20,11 @@ public partial class MainWindow : Window
 {
     private static readonly (int W, int H, string Label)[] Resolutions =
     [
-        (1024, 768, "1024 x 768 (Clássico 4:3)"),
-        (1280, 720, "1280 x 720 (HD 16:9)"),
-        (1366, 768, "1366 x 768 (Widescreen)"),
-        (1600, 900, "1600 x 900 (HD+ 16:9)"),
-        (1920, 1080, "1920 x 1080 (Full HD)")
+        (1024, 768, "1024 × 768 (Clássico 4:3)"),
+        (1280, 720, "1280 × 720 (HD 16:9)"),
+        (1366, 768, "1366 × 768 (Widescreen)"),
+        (1600, 900, "1600 × 900 (HD+ 16:9)"),
+        (1920, 1080, "1920 × 1080 (Full HD)")
     ];
 
     private readonly TcpBridgeService _bridge = new();
@@ -36,6 +37,7 @@ public partial class MainWindow : Window
     private bool _loadingUi = true;
     private bool _isBusy = false;
     private bool _isGameRunning = false;
+    private bool _isClientVerified = false;
     private Process? _gameProcess;
     private CancellationTokenSource? _installCts;
     private DispatcherTimer? _statusTimer;
@@ -45,13 +47,102 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
-        VersionText.Text = $"v{UpdateService.CurrentVersion}";
+        var runtimeTag = OperatingSystem.IsWindows()
+            ? "Windows"
+            : (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("APPIMAGE")) ? "AppImage" : "Linux");
+        VersionText.Text = $"{runtimeTag} v{UpdateService.CurrentVersion}";
+
         ResolutionCombo.ItemsSource = Resolutions.Select(r => r.Label).ToList();
 
         LoadInitialState();
 
         Opened += OnWindowOpened;
         Closing += OnWindowClosing;
+    }
+
+    private void OnTitleBarPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            BeginMoveDrag(e);
+        }
+    }
+
+    private void OnMinimizeClick(object? sender, RoutedEventArgs e)
+    {
+        WindowState = WindowState.Minimized;
+    }
+
+    private void OnCloseClick(object? sender, RoutedEventArgs e)
+    {
+        Close();
+    }
+
+    private string ResolvePortalWebsiteUrl()
+    {
+        var owner = string.IsNullOrWhiteSpace(_settings.GitHubOwner) ? "dgmacbiel" : _settings.GitHubOwner.Trim();
+        var repo = string.IsNullOrWhiteSpace(_settings.GitHubRepo) ? "mu-linux-launcher" : _settings.GitHubRepo.Trim();
+        return string.Concat("https", "://", owner, ".github.io/", repo, "/");
+    }
+
+    private void OnOpenWebsiteClick(object? sender, RoutedEventArgs e)
+    {
+        var url = ResolvePortalWebsiteUrl();
+        try
+        {
+            Process.Start(new ProcessStartInfo(url)
+            {
+                UseShellExecute = true
+            });
+        }
+        catch
+        {
+            if (OperatingSystem.IsLinux())
+            {
+                try
+                {
+                    Process.Start(new ProcessStartInfo("xdg-open", url)
+                    {
+                        UseShellExecute = false
+                    });
+                }
+                catch
+                {
+                    // ignore
+                }
+            }
+        }
+    }
+
+    private static void SetDotColor(Border dot, string hex, bool glow = true)
+    {
+        dot.Background = SolidColorBrush.Parse(hex);
+        if (glow)
+        {
+            var raw = hex.TrimStart('#');
+            if (raw.Length == 6)
+            {
+                dot.BoxShadow = BoxShadows.Parse($"0 0 8 0 #99{raw}");
+                return;
+            }
+        }
+
+        dot.BoxShadow = default;
+    }
+
+    private void SetPlayButtonText(string title, string subtitle, bool showCheckIcon = false)
+    {
+        PlayTitleText.Text = title;
+        PlaySubtitleText.Text = subtitle;
+        PlayCheckIcon.IsVisible = showCheckIcon;
+    }
+
+    private void SetActionStatus(string text, string colorHex, string icon = "✓")
+    {
+        ActionStatusIcon.Text = icon;
+        ActionStatusIcon.Foreground = SolidColorBrush.Parse(colorHex);
+        ActionStatusText.Text = text;
+        ActionStatusText.Foreground = SolidColorBrush.Parse(colorHex);
     }
 
     private void LoadInitialState()
@@ -144,6 +235,10 @@ public partial class MainWindow : Window
         {
             await InstallClientAsync();
         }
+        else
+        {
+            await RunVerificationOnlyAsync(checkUpdatesFirst: false, probeAfter: false);
+        }
 
         await probeTask;
     }
@@ -181,25 +276,32 @@ public partial class MainWindow : Window
         bool valid = !string.IsNullOrEmpty(_clientDir) && MuConfigService.IsValidClientDirectory(_clientDir);
         if (valid)
         {
-            PlayButton.Content = "▶  JOGAR";
-            PlayButton.FontSize = 21;
+            if (_isClientVerified)
+            {
+                SetPlayButtonText("JOGAR", "INICIAR MU LINUX • SALA DEBIAN", showCheckIcon: false);
+            }
+            else
+            {
+                SetPlayButtonText("VERIFICAR E JOGAR", "VERIFICA INTEGRIDADE E INICIA O JOGO", showCheckIcon: true);
+            }
+
             PickClientDirBtn.IsVisible = false;
             if (!preserveStatusText)
             {
-                ActionStatusText.Text = "Pronto para jogar";
-                ActionStatusText.Foreground = SolidColorBrush.Parse("#CEC4AF");
+                ActionProgressBar.Value = 100;
+                SetActionStatus("Pronto para jogar", "#C8D2E0", "✓");
             }
         }
         else
         {
-            PlayButton.Content = "⬇ INSTALAR";
-            PlayButton.FontSize = 17;
+            _isClientVerified = false;
+            SetPlayButtonText("INSTALAR CLIENTE", "BAIXA E CONFIGURA O MU LINUX", showCheckIcon: false);
             PickClientDirBtn.Content = "Já tenho o jogo (selecionar pasta)";
             PickClientDirBtn.IsVisible = true;
             if (!preserveStatusText)
             {
-                ActionStatusText.Text = "Cliente não encontrado. Preparando instalação automática...";
-                ActionStatusText.Foreground = SolidColorBrush.Parse("#D8B160");
+                ActionProgressBar.Value = 0;
+                SetActionStatus("Cliente não encontrado. Preparando instalação...", "#E6BD63", "•");
             }
         }
     }
@@ -281,7 +383,7 @@ public partial class MainWindow : Window
         {
             if (!silent)
             {
-                StatusDot.Fill = SolidColorBrush.Parse("#D4A64A");
+                SetDotColor(StatusDot, "#D4A64A");
                 StatusText.Text = "Verificando servidor...";
                 PlayersDivider.IsVisible = false;
                 PlayersCountText.IsVisible = false;
@@ -298,7 +400,7 @@ public partial class MainWindow : Window
 
             if (result.ConnectOnline && result.GameOnline)
             {
-                StatusDot.Fill = SolidColorBrush.Parse("#38D97B");
+                SetDotColor(StatusDot, "#38D97B");
                 StatusText.Text = $"ONLINE  •  {roomName}  •  Ping: {result.PingMs}ms";
                 if (result.OnlinePlayers.HasValue)
                 {
@@ -315,14 +417,14 @@ public partial class MainWindow : Window
             }
             else if (result.ConnectOnline || result.GameOnline)
             {
-                StatusDot.Fill = SolidColorBrush.Parse("#E5A93B");
+                SetDotColor(StatusDot, "#E5A93B");
                 StatusText.Text = $"PARCIAL  •  {roomName}  •  {result.Detail}";
                 PlayersDivider.IsVisible = false;
                 PlayersCountText.IsVisible = false;
             }
             else
             {
-                StatusDot.Fill = SolidColorBrush.Parse("#E05858");
+                SetDotColor(StatusDot, "#E05858");
                 StatusText.Text = $"OFFLINE  •  {result.Detail}";
                 PlayersDivider.IsVisible = false;
                 PlayersCountText.IsVisible = false;
@@ -339,7 +441,7 @@ public partial class MainWindow : Window
         var manifestUrl = _settings.ResolveManifestUrl();
         if (string.IsNullOrWhiteSpace(manifestUrl))
         {
-            UpdateDot.Fill = SolidColorBrush.Parse("#6C7789");
+            SetDotColor(UpdateDot, "#6C7789", glow: false);
             UpdateStatusText.Text = "GitHub: repositório não configurado";
             return;
         }
@@ -351,7 +453,7 @@ public partial class MainWindow : Window
 
             if (manifest == null)
             {
-                UpdateDot.Fill = SolidColorBrush.Parse("#8C7A58");
+                SetDotColor(UpdateDot, "#8C7A58", glow: false);
                 UpdateStatusText.Text = $"GitHub ({_settings.GitHubOwner}): pronto";
                 return;
             }
@@ -389,7 +491,7 @@ public partial class MainWindow : Window
             if (UpdateService.IsNewerVersion(manifest.Version))
             {
                 _availableUpdate = manifest;
-                UpdateDot.Fill = SolidColorBrush.Parse("#F0C76E");
+                SetDotColor(UpdateDot, "#F0C76E");
                 UpdateStatusText.Text = $"Nova versão disponível: v{manifest.Version}";
                 ApplyUpdateBtn.Content = $"Atualizar para v{manifest.Version}";
                 ApplyUpdateBtn.IsVisible = true;
@@ -398,13 +500,13 @@ public partial class MainWindow : Window
             {
                 _availableUpdate = null;
                 ApplyUpdateBtn.IsVisible = false;
-                UpdateDot.Fill = SolidColorBrush.Parse("#38D97B");
-                UpdateStatusText.Text = $"Atualizado via GitHub ({_settings.GitHubOwner})";
+                SetDotColor(UpdateDot, "#38D97B");
+                UpdateStatusText.Text = $"GitHub ({_settings.GitHubOwner}): pronto";
             }
         }
         catch
         {
-            UpdateDot.Fill = SolidColorBrush.Parse("#8C7A58");
+            SetDotColor(UpdateDot, "#8C7A58", glow: false);
             UpdateStatusText.Text = $"GitHub ({_settings.GitHubOwner}): sem conexão para checar update";
         }
     }
@@ -460,13 +562,11 @@ public partial class MainWindow : Window
         var ct = _installCts.Token;
 
         PlayButton.IsEnabled = false;
-        PlayButton.Content = "INSTALANDO";
-        PlayButton.FontSize = 16;
         VerifyButton.IsEnabled = false;
+        SetPlayButtonText("INSTALANDO...", "BAIXANDO ARQUIVOS DO MU LINUX");
         ActionProgressBar.IsVisible = true;
         ActionProgressBar.Value = 0;
-        ActionStatusText.Text = "Preparando instalação automática do cliente...";
-        ActionStatusText.Foreground = SolidColorBrush.Parse("#F0C76E");
+        SetActionStatus("Preparando instalação automática do cliente...", "#F0C76E", "⬇");
 
         PickClientDirBtn.Content = "Cancelar instalação";
         PickClientDirBtn.IsVisible = true;
@@ -495,25 +595,22 @@ public partial class MainWindow : Window
                 SyncUiFromMuConfig();
                 PersistAllSettings();
 
+                _isClientVerified = true;
                 ActionProgressBar.Value = 100;
-                ActionStatusText.Text = result.Summary;
-                ActionStatusText.Foreground = SolidColorBrush.Parse("#66D38C");
+                SetActionStatus(result.Summary, "#4CE08A", "✓");
             }
             else
             {
-                ActionStatusText.Text = result.Summary;
-                ActionStatusText.Foreground = SolidColorBrush.Parse("#E38474");
+                SetActionStatus(result.Summary, "#E88274", "✕");
             }
         }
         catch (OperationCanceledException)
         {
-            ActionStatusText.Text = "Instalação cancelada. Clique em INSTALAR para retomar.";
-            ActionStatusText.Foreground = SolidColorBrush.Parse("#E5A93B");
+            SetActionStatus("Instalação cancelada. Clique em INSTALAR para retomar.", "#E5A93B", "!");
         }
         catch (Exception ex)
         {
-            ActionStatusText.Text = $"Falha na instalação: {ex.Message}";
-            ActionStatusText.Foreground = SolidColorBrush.Parse("#E38474");
+            SetActionStatus($"Falha na instalação: {ex.Message}", "#E88274", "✕");
         }
         finally
         {
@@ -532,8 +629,7 @@ public partial class MainWindow : Window
         if (_installCts != null)
         {
             PickClientDirBtn.IsEnabled = false;
-            ActionStatusText.Text = "Cancelando instalação...";
-            ActionStatusText.Foreground = SolidColorBrush.Parse("#E5A93B");
+            SetActionStatus("Cancelando instalação...", "#E5A93B", "!");
             try
             {
                 _installCts.Cancel();
@@ -560,6 +656,7 @@ public partial class MainWindow : Window
         if (!string.IsNullOrWhiteSpace(picked))
         {
             _clientDir = picked;
+            _isClientVerified = false;
             _settings.ClientDirectory = picked;
             MuConfigService.SaveLauncherSettings(_settings);
             UpdateClientAvailabilityUi();
@@ -569,41 +666,44 @@ public partial class MainWindow : Window
                 _muConfig = MuConfigService.LoadMuConfig(_clientDir, _settings.ProfileName);
                 SyncUiFromMuConfig();
                 PersistAllSettings();
-                ActionStatusText.Text = "Pasta do jogo configurada • Pronto para jogar";
-                ActionStatusText.Foreground = SolidColorBrush.Parse("#66D38C");
+                ActionProgressBar.Value = 100;
+                SetActionStatus("Pasta do jogo configurada • Pronto para jogar", "#4CE08A", "✓");
             }
             else
             {
-                ActionStatusText.Text = "Pasta inválida (faltam Main.exe/Main ou Data). Clique em INSTALAR.";
-                ActionStatusText.Foreground = SolidColorBrush.Parse("#E38474");
+                ActionProgressBar.Value = 0;
+                SetActionStatus("Pasta inválida (faltam Main.exe/Main ou Data).", "#E88274", "✕");
             }
         }
     }
 
-    private async void OnVerifyFilesClick(object? sender, RoutedEventArgs e)
+    private async Task<bool> RunVerificationOnlyAsync(bool checkUpdatesFirst, bool probeAfter)
     {
         if (_isBusy || _isGameRunning)
         {
-            return;
+            return false;
         }
 
         if (string.IsNullOrWhiteSpace(_clientDir) || !MuConfigService.IsValidClientDirectory(_clientDir))
         {
             await InstallClientAsync();
-            return;
+            return !string.IsNullOrWhiteSpace(_clientDir) && MuConfigService.IsValidClientDirectory(_clientDir);
         }
 
         _isBusy = true;
         VerifyButton.IsEnabled = false;
         PlayButton.IsEnabled = false;
+        SetPlayButtonText("VERIFICANDO...", "CONFERINDO INTEGRIDADE DOS ARQUIVOS", showCheckIcon: true);
         ActionProgressBar.IsVisible = true;
         ActionProgressBar.Value = 0;
-        ActionStatusText.Text = "Verificando arquivos do jogo...";
-        ActionStatusText.Foreground = SolidColorBrush.Parse("#D8B160");
+        SetActionStatus("Verificando arquivos do jogo...", "#E8BE67", "↻");
 
         try
         {
-            await CheckUpdatesAsync();
+            if (checkUpdatesFirst)
+            {
+                await CheckUpdatesAsync();
+            }
 
             var progress = new Progress<VerificationProgress>(p =>
             {
@@ -614,23 +714,35 @@ public partial class MainWindow : Window
             var result = await Task.Run(() =>
                 FileVerificationService.VerifyClientAsync(_clientDir, _settings.ProfileName, _latestManifest, progress));
 
-            ActionProgressBar.Value = 100;
-            ActionStatusText.Text = result.Summary;
-            ActionStatusText.Foreground = SolidColorBrush.Parse(result.Success ? "#66D38C" : "#E38474");
+            _isClientVerified = result.Success;
+            ActionProgressBar.Value = result.Success ? 100 : Math.Max(15, ActionProgressBar.Value);
+            SetActionStatus(result.Summary, result.Success ? "#4CE08A" : "#E88274", result.Success ? "✓" : "✕");
 
-            await ProbeServerAsync();
+            if (probeAfter)
+            {
+                await ProbeServerAsync();
+            }
+
+            return result.Success;
         }
         catch (Exception ex)
         {
-            ActionStatusText.Text = $"Erro na verificação: {ex.Message}";
-            ActionStatusText.Foreground = SolidColorBrush.Parse("#E38474");
+            _isClientVerified = false;
+            SetActionStatus($"Erro na verificação: {ex.Message}", "#E88274", "✕");
+            return false;
         }
         finally
         {
             _isBusy = false;
             VerifyButton.IsEnabled = true;
             PlayButton.IsEnabled = true;
+            UpdateClientAvailabilityUi(preserveStatusText: true);
         }
+    }
+
+    private async void OnVerifyFilesClick(object? sender, RoutedEventArgs e)
+    {
+        await RunVerificationOnlyAsync(checkUpdatesFirst: true, probeAfter: true);
     }
 
     private async void OnPlayClick(object? sender, RoutedEventArgs e)
@@ -646,23 +758,31 @@ public partial class MainWindow : Window
             return;
         }
 
+        // Only verify if not yet verified in this session
+        if (!_isClientVerified)
+        {
+            var verifiedOk = await RunVerificationOnlyAsync(checkUpdatesFirst: false, probeAfter: false);
+            if (!verifiedOk)
+            {
+                return;
+            }
+        }
+
         var exeName = MuConfigService.GetClientExecutableName();
         var exePath = Path.Combine(_clientDir, exeName);
         if (!File.Exists(exePath))
         {
-            ActionStatusText.Text = $"Executável não encontrado: {exeName}";
-            ActionStatusText.Foreground = SolidColorBrush.Parse("#E38474");
+            SetActionStatus($"Executável não encontrado: {exeName}", "#E88274", "✕");
             return;
         }
 
         PlayButton.IsEnabled = false;
         VerifyButton.IsEnabled = false;
-        ActionProgressBar.IsVisible = false;
+        SetPlayButtonText("INICIANDO...", "CONECTANDO AO SERVIDOR MU LINUX");
 
         try
         {
-            ActionStatusText.Text = "Conectando ao Mu Linux...";
-            ActionStatusText.Foreground = SolidColorBrush.Parse("#D8B160");
+            SetActionStatus("Conectando ao Mu Linux...", "#E8BE67", "▶");
 
             var localBridgePort = _bridge.Start(_settings.BridgePort, _settings.RemoteHost, _settings.RemoteConnectPort);
             const string localHost = "127.0.0.1";
@@ -683,27 +803,27 @@ public partial class MainWindow : Window
             _gameProcess = Process.Start(psi);
             if (_gameProcess == null)
             {
-                ActionStatusText.Text = "Falha ao iniciar o jogo.";
-                ActionStatusText.Foreground = SolidColorBrush.Parse("#E38474");
+                SetActionStatus("Falha ao iniciar o jogo.", "#E88274", "✕");
                 PlayButton.IsEnabled = true;
                 VerifyButton.IsEnabled = true;
+                UpdateClientAvailabilityUi(preserveStatusText: true);
                 return;
             }
 
             _isGameRunning = true;
             SetSettingsEnabled(false);
-            ActionStatusText.Text = "Mu Linux em execução";
-            ActionStatusText.Foreground = SolidColorBrush.Parse("#66D38C");
+            SetPlayButtonText("EM EXECUÇÃO", "MU LINUX ESTÁ ABERTO");
+            SetActionStatus("Mu Linux em execução", "#4CE08A", "▶");
 
             _ = MonitorGameExitAsync(_gameProcess);
         }
         catch (Exception ex)
         {
-            ActionStatusText.Text = $"Erro ao abrir: {ex.Message}";
-            ActionStatusText.Foreground = SolidColorBrush.Parse("#E38474");
+            SetActionStatus($"Erro ao abrir: {ex.Message}", "#E88274", "✕");
             PlayButton.IsEnabled = true;
             VerifyButton.IsEnabled = true;
             SetSettingsEnabled(true);
+            UpdateClientAvailabilityUi(preserveStatusText: true);
         }
     }
 
@@ -724,8 +844,8 @@ public partial class MainWindow : Window
             SetSettingsEnabled(true);
             PlayButton.IsEnabled = true;
             VerifyButton.IsEnabled = true;
-            ActionStatusText.Text = "Jogo encerrado • Pronto para jogar";
-            ActionStatusText.Foreground = SolidColorBrush.Parse("#BEB49F");
+            UpdateClientAvailabilityUi(preserveStatusText: true);
+            SetActionStatus("Jogo encerrado • Pronto para jogar", "#C8D2E0", "✓");
 
             _muConfig = MuConfigService.LoadMuConfig(_clientDir, _settings.ProfileName);
             SyncUiFromMuConfig();
@@ -743,16 +863,16 @@ public partial class MainWindow : Window
         ApplyUpdateBtn.IsEnabled = false;
         PlayButton.IsEnabled = false;
         VerifyButton.IsEnabled = false;
+        SetPlayButtonText("ATUALIZANDO...", $"BAIXANDO LAUNCHER v{_availableUpdate.Version}");
         ActionProgressBar.IsVisible = true;
         ActionProgressBar.Value = 0;
-        ActionStatusText.Text = $"Baixando v{_availableUpdate.Version}...";
-        ActionStatusText.Foreground = SolidColorBrush.Parse("#F0C76E");
+        SetActionStatus($"Baixando v{_availableUpdate.Version}...", "#F0C76E", "⬇");
 
         try
         {
             var progress = new Progress<int>(p => ActionProgressBar.Value = p);
             var (ok, message) = await UpdateService.DownloadAndApplySelfUpdateAsync(_availableUpdate, progress);
-            ActionStatusText.Text = message;
+            SetActionStatus(message, ok ? "#4CE08A" : "#E88274", ok ? "✓" : "✕");
             if (ok)
             {
                 await Task.Delay(700);
@@ -760,21 +880,21 @@ public partial class MainWindow : Window
             }
             else
             {
-                ActionStatusText.Foreground = SolidColorBrush.Parse("#E38474");
                 ApplyUpdateBtn.IsEnabled = true;
                 PlayButton.IsEnabled = true;
                 VerifyButton.IsEnabled = true;
                 _isBusy = false;
+                UpdateClientAvailabilityUi(preserveStatusText: true);
             }
         }
         catch (Exception ex)
         {
-            ActionStatusText.Text = $"Falha no update: {ex.Message}";
-            ActionStatusText.Foreground = SolidColorBrush.Parse("#E38474");
+            SetActionStatus($"Falha no update: {ex.Message}", "#E88274", "✕");
             ApplyUpdateBtn.IsEnabled = true;
             PlayButton.IsEnabled = true;
             VerifyButton.IsEnabled = true;
             _isBusy = false;
+            UpdateClientAvailabilityUi(preserveStatusText: true);
         }
     }
 }

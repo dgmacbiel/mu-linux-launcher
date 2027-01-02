@@ -6,42 +6,31 @@
     <ResourceDictionary>
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Dark">
-          <!-- Replace default Fluent blue accent with dark-fantasy metallic gold -->
-          <Color x:Key="SystemAccentColor">#D9A74A</Color>
-          <Color x:Key="SystemAccentColorLight1">#E8BE6A</Color>
-          <Color x:Key="SystemAccentColorLight2">#F4D38B</Color>
-          <Color x:Key="SystemAccentColorLight3">#FCE5B1</Color>
-          <Color x:Key="SystemAccentColorDark1">#B8862D</Color>
-          <Color x:Key="SystemAccentColorDark2">#8E641C</Color>
-          <Color x:Key="SystemAccentColorDark3">#63430F</Color>
+          <!-- Dark-fantasy metallic gold accent -->
+          <Color x:Key="SystemAccentColor">#E0AE4F</Color>
+          <Color x:Key="SystemAccentColorLight1">#ECC36F</Color>
+          <Color x:Key="SystemAccentColorLight2">#F6D893</Color>
+          <Color x:Key="SystemAccentColorLight3">#FFF0C4</Color>
+          <Color x:Key="SystemAccentColorDark1">#B8852B</Color>
+          <Color x:Key="SystemAccentColorDark2">#8E631B</Color>
+          <Color x:Key="SystemAccentColorDark3">#61420F</Color>
 
-          <!-- Slider Gold Styling -->
-          <SolidColorBrush x:Key="SliderTrackFill" Color="#262E3D" />
-          <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="#323C4F" />
-          <SolidColorBrush x:Key="SliderTrackFillPressed" Color="#262E3D" />
-          <SolidColorBrush x:Key="SliderTrackValueFill" Color="#D4A246" />
-          <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#EBC16B" />
-          <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#B9872F" />
-          <SolidColorBrush x:Key="SliderThumbBackground" Color="#F0C76E" />
-          <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#FFE09C" />
-          <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#C99335" />
+          <!-- Focus / Hover borders in Gold -->
+          <SolidColorBrush x:Key="TextControlBorderBrush" Color="#2C3B54" />
+          <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#8C713B" />
+          <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#E6BA5E" />
+          <SolidColorBrush x:Key="TextControlBackground" Color="#101826" />
+          <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#131D2E" />
+          <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#121C2D" />
 
-          <!-- CheckBox Gold Styling -->
-          <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#C99436" />
-          <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#DFA949" />
-          <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#A67622" />
-          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#F5D387" />
-          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#FFE5AA" />
-          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" Color="#6F5931" />
-          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" Color="#B68F48" />
-          <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#1A1205" />
-          <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#1A1205" />
-
-          <!-- Focus borders in Gold -->
-          <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#E5B95C" />
-          <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#9A7839" />
-          <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#9A7839" />
-          <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#E5B95C" />
+          <SolidColorBrush x:Key="ComboBoxBackground" Color="#101826" />
+          <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#141F32" />
+          <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#121C2D" />
+          <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#2C3B54" />
+          <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#8C713B" />
+          <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#E6BA5E" />
+          <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#0E1522" />
+          <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#473A22" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
     </ResourceDictionary>
@@ -50,36 +39,211 @@
   <Application.Styles>
     <FluentTheme />
 
-    <Style Selector="Slider">
-      <Setter Property="Foreground" Value="#D4A246" />
-    </Style>
-
-    <Style Selector="Slider /template/ Thumb">
-      <Setter Property="Width" Value="16" />
-      <Setter Property="Height" Value="16" />
-      <Setter Property="Background" Value="#F0C76E" />
-      <Setter Property="BorderBrush" Value="#5E4011" />
-      <Setter Property="BorderThickness" Value="2" />
-      <Setter Property="CornerRadius" Value="8" />
-    </Style>
-
-    <Style Selector="ComboBox">
-      <Setter Property="Background" Value="#121722" />
-      <Setter Property="BorderBrush" Value="#5A4624" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="Foreground" Value="#EFE6D5" />
-      <Setter Property="CornerRadius" Value="5" />
-      <Setter Property="Padding" Value="10,6" />
-    </Style>
-
+    <!-- Modern Dark-Glass TextBox -->
     <Style Selector="TextBox">
-      <Setter Property="Background" Value="#121722" />
-      <Setter Property="BorderBrush" Value="#5A4624" />
+      <Setter Property="Background" Value="#101826" />
+      <Setter Property="BorderBrush" Value="#2C3B54" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="Foreground" Value="#F5ECD9" />
-      <Setter Property="CornerRadius" Value="5" />
-      <Setter Property="CaretBrush" Value="#F0C76E" />
+      <Setter Property="Foreground" Value="#F3ECDC" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="CaretBrush" Value="#F4CA70" />
       <Setter Property="SelectionBrush" Value="#7A5A21" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <!-- Modern Dark-Glass ComboBox -->
+    <Style Selector="ComboBox">
+      <Setter Property="Background" Value="#101826" />
+      <Setter Property="BorderBrush" Value="#2C3B54" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="#ECE4D3" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Padding" Value="12,7" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <!-- Gold Toggle Switch (CheckBox) -->
+    <Style Selector="CheckBox.goldToggle">
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Foreground" Value="#E6DFD0" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <Border x:Name="Track"
+                    Width="42"
+                    Height="22"
+                    CornerRadius="11"
+                    Background="#182233"
+                    BorderBrush="#364863"
+                    BorderThickness="1">
+              <Border x:Name="Knob"
+                      Width="14"
+                      Height="14"
+                      CornerRadius="7"
+                      Margin="3,0"
+                      HorizontalAlignment="Left"
+                      VerticalAlignment="Center"
+                      Background="#8A99B0" />
+            </Border>
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              Foreground="{TemplateBinding Foreground}"
+                              VerticalAlignment="Center" />
+          </StackPanel>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+
+    <Style Selector="CheckBox.goldToggle:pointerover /template/ Border#Track">
+      <Setter Property="BorderBrush" Value="#B08A42" />
+    </Style>
+
+    <Style Selector="CheckBox.goldToggle:checked /template/ Border#Track">
+      <Setter Property="BorderBrush" Value="#E8BE67" />
+      <Setter Property="BoxShadow" Value="0 0 10 0 #55E8BE67" />
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+          <GradientStop Color="#4F3815" Offset="0" />
+          <GradientStop Color="#8C6523" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+    </Style>
+
+    <Style Selector="CheckBox.goldToggle:checked /template/ Border#Knob">
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="Background" Value="#FFE8A8" />
+      <Setter Property="BoxShadow" Value="0 0 9 0 #CCFFD773" />
+    </Style>
+
+    <Style Selector="CheckBox.goldToggle:disabled">
+      <Setter Property="Opacity" Value="0.55" />
+    </Style>
+
+    <!-- Luminous Gold Slider -->
+    <Style Selector="Slider.goldSlider">
+      <Setter Property="MinHeight" Value="24" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Grid VerticalAlignment="Center" MinHeight="24">
+            <Track x:Name="PART_Track"
+                   Minimum="{TemplateBinding Minimum}"
+                   Maximum="{TemplateBinding Maximum}"
+                   Value="{TemplateBinding Value, Mode=TwoWay}"
+                   Orientation="Horizontal">
+              <Track.DecreaseButton>
+                <RepeatButton x:Name="PART_DecreaseButton"
+                              Background="Transparent"
+                              BorderThickness="0"
+                              Padding="0"
+                              HorizontalAlignment="Stretch"
+                              VerticalAlignment="Center"
+                              Focusable="False">
+                  <RepeatButton.Template>
+                    <ControlTemplate>
+                      <Border Background="Transparent" Height="22">
+                        <Border Height="5"
+                                CornerRadius="2.5,0,0,2.5"
+                                VerticalAlignment="Center"
+                                BoxShadow="0 0 10 0 #99F2BE52">
+                          <Border.Background>
+                            <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                              <GradientStop Color="#734816" Offset="0" />
+                              <GradientStop Color="#DFA844" Offset="0.68" />
+                              <GradientStop Color="#FFF2BE" Offset="1" />
+                            </LinearGradientBrush>
+                          </Border.Background>
+                        </Border>
+                      </Border>
+                    </ControlTemplate>
+                  </RepeatButton.Template>
+                </RepeatButton>
+              </Track.DecreaseButton>
+              <Track.IncreaseButton>
+                <RepeatButton x:Name="PART_IncreaseButton"
+                              Background="Transparent"
+                              BorderThickness="0"
+                              Padding="0"
+                              HorizontalAlignment="Stretch"
+                              VerticalAlignment="Center"
+                              Focusable="False">
+                  <RepeatButton.Template>
+                    <ControlTemplate>
+                      <Border Background="Transparent" Height="22">
+                        <Border Height="5"
+                                CornerRadius="0,2.5,2.5,0"
+                                VerticalAlignment="Center"
+                                Background="#192334"
+                                BorderBrush="#2A3A54"
+                                BorderThickness="0,0.5,0.5,0.5" />
+                      </Border>
+                    </ControlTemplate>
+                  </RepeatButton.Template>
+                </RepeatButton>
+              </Track.IncreaseButton>
+              <Track.Thumb>
+                <Thumb x:Name="thumb" Width="11" Height="22" Cursor="Hand" Focusable="False">
+                  <Thumb.Template>
+                    <ControlTemplate>
+                      <Border Width="11"
+                              Height="22"
+                              CornerRadius="5.5"
+                              BorderBrush="#FFF7DC"
+                              BorderThickness="1"
+                              BoxShadow="0 0 12 0 #BBFFD470">
+                        <Border.Background>
+                          <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                            <GradientStop Color="#FFF7DC" Offset="0" />
+                            <GradientStop Color="#F0C264" Offset="0.55" />
+                            <GradientStop Color="#BD8424" Offset="1" />
+                          </LinearGradientBrush>
+                        </Border.Background>
+                      </Border>
+                    </ControlTemplate>
+                  </Thumb.Template>
+                </Thumb>
+              </Track.Thumb>
+            </Track>
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+
+    <Style Selector="Slider.goldSlider:disabled">
+      <Setter Property="Opacity" Value="0.5" />
+    </Style>
+
+    <!-- Glowing Golden Progress Bar -->
+    <Style Selector="ProgressBar.goldProgress">
+      <Setter Property="Height" Value="13" />
+      <Setter Property="MinWidth" Value="40" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border CornerRadius="6.5"
+                  Background="#0B121F"
+                  BorderBrush="#2E405B"
+                  BorderThickness="1"
+                  Padding="2"
+                  ClipToBounds="True">
+            <Grid>
+              <Border x:Name="PART_Indicator"
+                      HorizontalAlignment="Left"
+                      CornerRadius="4.5"
+                      BoxShadow="0 0 14 0 #AAFAC760">
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                    <GradientStop Color="#6E4615" Offset="0" />
+                    <GradientStop Color="#D49B3B" Offset="0.7" />
+                    <GradientStop Color="#FFF4C7" Offset="1" />
+                  </LinearGradientBrush>
+                </Border.Background>
+              </Border>
+            </Grid>
+          </Border>
+        </ControlTemplate>
+      </Setter>
     </Style>
   </Application.Styles>
 </Application>

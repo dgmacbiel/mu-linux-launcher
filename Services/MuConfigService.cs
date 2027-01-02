@@ -44,6 +44,19 @@ public static class MuConfigService
                 var parsed = JsonSerializer.Deserialize<LauncherSettings>(File.ReadAllText(path, Utf8NoBom), JsonOpts);
                 if (parsed != null)
                 {
+                    if (string.Equals(parsed.GitHubOwner?.Trim(), "dgamcbiel", StringComparison.OrdinalIgnoreCase))
+                    {
+                        parsed.GitHubOwner = "dgmacbiel";
+                        try
+                        {
+                            SaveLauncherSettings(parsed);
+                        }
+                        catch
+                        {
+                            // ignore transient write errors
+                        }
+                    }
+
                     return parsed;
                 }
             }

@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "remoteHost": "vf35momn.free.tryportwarp.cc",
   "remoteConnectPort": 15685,
   "remoteGamePort": 13046,
@@ -12,5 +12,5 @@
   "clientLinuxZipUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/download/client-v1.51.0/MuClient-linux-x64-v1.51.0.zip",
   "clientDataTarGzUrl": "https://github.com/Mutizens/MuMain/releases/download/data-1dca1ec64c46e125/MuMain-data-1dca1ec64c46e125.tar.gz",
   "clientAudioZipUrl": "https://github.com/dgmacbiel/mu-linux-launcher/releases/download/client-v1.51.0/MuClient-audio-s6.zip",
-  "releaseNotes": "v1.2.0: Integracao com API de status em tempo real (sala Debian, ping e jogadores online com atualizacao automatica a cada 30s)."
+  "releaseNotes": "v1.3.0: Nova interface dark/dourada com barra customizada, fluxo unificado Verificar e Jogar (muda para JOGAR apos validacao), branding automatico da sala Debian no ServerList.json e correcao de migracao do repositorio."
 }

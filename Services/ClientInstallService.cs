@@ -197,6 +197,9 @@ public static class ClientInstallService
                 MuConfigService.SaveMuConfig(fullTarget, defaultCfg);
             }
 
+            // Ensure ServerList.json shows "Debian" instead of default "Valhalla"
+            FileVerificationService.EnsureServerListBranding(fullTarget);
+
             TryDeleteDirectory(tmpDir);
 
             if (!MuConfigService.IsValidClientDirectory(fullTarget))

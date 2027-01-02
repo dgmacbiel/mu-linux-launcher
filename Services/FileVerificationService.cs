@@ -4,6 +4,9 @@ using System.IO;
 using System.Net.Http;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using MuLinuxLauncher.Models;
@@ -176,7 +179,7 @@ public static class FileVerificationService
             }
         }
 
-        // 4. Verify & ensure user profile config.ini
+        // 4. Verify & ensure user profile config.ini + ServerList.json branding
         Report("Verificando perfil e config.ini...");
         try
         {
@@ -193,6 +196,11 @@ public static class FileVerificationService
             missing.Add("config.ini (perfil do usuário)");
         }
 
+        if (EnsureServerListBranding(clientDir))
+        {
+            repaired++;
+        }
+
         int totalChecked = requiredFiles.Count + requiredDirs.Count + manifestFiles.Count + 1;
         if (missing.Count == 0)
         {
@@ -207,6 +215,53 @@ public static class FileVerificationService
             ? $"Arquivo ausente/inválido: {firstMissing}"
             : $"{missing.Count} itens ausentes (ex.: {firstMissing})";
         return new VerificationResult(false, totalChecked, repaired, missing, summaryErr);
+    }
+
+    public static bool EnsureServerListBranding(string clientDir, string targetGroupName = "Debian")
+    {
+        try
+        {
+            var serverListPath = Path.Combine(clientDir, "Data", "Local", "ServerList.json");
+            if (!File.Exists(serverListPath))
+            {
+                return false;
+            }
+
+            var raw = File.ReadAllText(serverListPath, new UTF8Encoding(false));
+            var root = JsonNode.Parse(raw);
+            if (root?["groups"] is not JsonArray groups)
+            {
+                return false;
+            }
+
+            bool changed = false;
+            foreach (var item in groups)
+            {
+                if (item is JsonObject obj &&
+                    obj["id"]?.GetValue<int>() == 0)
+                {
+                    var currentName = obj["name"]?.GetValue<string>();
+                    if (!string.Equals(currentName, targetGroupName, StringComparison.Ordinal))
+                    {
+                        obj["name"] = targetGroupName;
+                        changed = true;
+                    }
+                    break;
+                }
+            }
+
+            if (changed)
+            {
+                var updated = root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n";
+                File.WriteAllText(serverListPath, updated, new UTF8Encoding(false));
+            }
+
+            return changed;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     private static async Task<string> ComputeSha256Async(string filePath, CancellationToken ct)
