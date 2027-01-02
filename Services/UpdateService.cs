@@ -1,7 +1,9 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text.Json;
@@ -13,6 +15,11 @@ namespace MuLinuxLauncher.Services;
 
 public sealed class UpdateService
 {
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true
+    };
+
     private static readonly HttpClient Http = new()
     {
         Timeout = TimeSpan.FromSeconds(15)
@@ -20,7 +27,7 @@ public sealed class UpdateService
 
     static UpdateService()
     {
-        Http.DefaultRequestHeaders.UserAgent.ParseAdd("MuLinuxLauncher/1.0");
+        Http.DefaultRequestHeaders.UserAgent.ParseAdd($"MuLinuxLauncher/{CurrentVersion}");
     }
 
     public static string CurrentVersion
@@ -39,20 +46,107 @@ public sealed class UpdateService
             return null;
         }
 
-        var sep = url.Contains('?') ? "&" : "?";
-        var fullUrl = $"{url}{sep}t={DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
+        // 1. Prioriza a GitHub Contents API (evita o cache de 5 min do raw.githubusercontent.com)
+        if (TryBuildGitHubApiRawUrl(url, out var apiUrl))
+        {
+            var apiManifest = await TryFetchManifestUrlAsync(apiUrl, isGitHubApi: true, ct).ConfigureAwait(false);
+            if (apiManifest != null)
+            {
+                return apiManifest;
+            }
+        }
 
-        using var response = await Http.GetAsync(fullUrl, ct).ConfigureAwait(false);
-        if (!response.IsSuccessStatusCode)
+        // 2. Fallback para a URL original (rate limit da API ou host customizado)
+        var sep = url.Contains('?') ? "&" : "?";
+        var fallbackUrl = $"{url}{sep}t={DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
+        return await TryFetchManifestUrlAsync(fallbackUrl, isGitHubApi: false, ct).ConfigureAwait(false);
+    }
+
+    private static async Task<RemoteManifest?> TryFetchManifestUrlAsync(
+        string targetUrl,
+        bool isGitHubApi,
+        CancellationToken ct)
+    {
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, targetUrl);
+            request.Headers.CacheControl = new CacheControlHeaderValue
+            {
+                NoCache = true,
+                NoStore = true,
+                MaxAge = TimeSpan.Zero
+            };
+            request.Headers.Pragma.ParseAdd("no-cache");
+
+            if (isGitHubApi)
+            {
+                request.Headers.Accept.ParseAdd("application/vnd.github.raw+json");
+                request.Headers.TryAddWithoutValidation("X-GitHub-Api-Version", "2022-11-28");
+            }
+
+            using var response = await Http.SendAsync(request, ct).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                return null;
+            }
+
+            var json = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
+            return JsonSerializer.Deserialize<RemoteManifest>(json, JsonOptions);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch
         {
             return null;
         }
+    }
 
-        var json = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
-        return JsonSerializer.Deserialize<RemoteManifest>(json, new JsonSerializerOptions
+    private static bool TryBuildGitHubApiRawUrl(string rawUrl, out string apiUrl)
+    {
+        apiUrl = string.Empty;
+        if (!Uri.TryCreate(rawUrl, UriKind.Absolute, out var uri))
         {
-            PropertyNameCaseInsensitive = true
-        });
+            return false;
+        }
+
+        if (!uri.Host.Equals("raw.githubusercontent.com", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        var segments = uri.AbsolutePath.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Length < 4)
+        {
+            return false;
+        }
+
+        var owner = segments[0];
+        var repo = segments[1];
+        string branch;
+        string filePath;
+
+        if (segments.Length >= 6 &&
+            segments[2].Equals("refs", StringComparison.OrdinalIgnoreCase) &&
+            segments[3].Equals("heads", StringComparison.OrdinalIgnoreCase))
+        {
+            branch = segments[4];
+            filePath = string.Join('/', segments.Skip(5));
+        }
+        else
+        {
+            branch = segments[2];
+            filePath = string.Join('/', segments.Skip(3));
+        }
+
+        if (string.IsNullOrWhiteSpace(filePath))
+        {
+            return false;
+        }
+
+        apiUrl = $"https://api.github.com/repos/{owner}/{repo}/contents/{filePath}?ref={Uri.EscapeDataString(branch)}";
+        return true;
     }
 
     public static bool IsNewerVersion(string? remoteVersion)
